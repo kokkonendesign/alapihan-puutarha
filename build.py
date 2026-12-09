@@ -5,6 +5,7 @@ This wraps each into a complete page under docs/, which GitHub Pages serves:
 
     piha.html        -> docs/index.html        (front page: the yard)
     kasvihuone.html  -> docs/kasvihuone.html   (greenhouse plant map, ?talo=1..5)
+    tehtavat.html    -> docs/tehtavat.html     (move tasks and the ledger of done ones)
     pin-gate.js      -> docs/pin-gate.js       (name + family PIN screen, shared by both pages)
 
     python3 build.py
@@ -12,7 +13,7 @@ This wraps each into a complete page under docs/, which GitHub Pages serves:
 from pathlib import Path
 
 root = Path(__file__).parent
-PAGES = {"piha.html": "index.html", "kasvihuone.html": "kasvihuone.html"}
+PAGES = {"piha.html": "index.html", "kasvihuone.html": "kasvihuone.html", "tehtavat.html": "tehtavat.html"}
 
 for src_name, out_name in PAGES.items():
     src = (root / src_name).read_text(encoding="utf-8")

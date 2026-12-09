@@ -10,9 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500;600;700;800&display=swap">
 <style>
   /* look of alapihanpuutarha.fi: white page, Roboto Slab, navy headings, pink pill buttons */
-  :root { --pink: #f48fb1; --pink-strong: #e2769c; --pink-soft: #fde8ef; --pink-ink: #ffffff; --heading: #2e4371; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pink-soft: #4a3040; --heading: #c9d6f2; } }
-  :root[data-theme="dark"] { --pink-soft: #4a3040; --heading: #c9d6f2; }
+  :root { --pink: #f48fb1; --pink-strong: #e2769c; --pink-soft: #fde8ef; --pink-ink: #ffffff; --heading: #2e4371; --topbar: #234d2f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pink-soft: #4a3040; --heading: #c9d6f2; --topbar: #16301e; } }
+  :root[data-theme="dark"] { --pink-soft: #4a3040; --heading: #c9d6f2; --topbar: #16301e; }
   .btn-site, button.primary { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: .8rem; border-radius: 999px; }
   :root {
     --bg: #eef5e9;
@@ -79,8 +79,55 @@
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  header { padding-block: 20px 8px; max-width: 1180px; margin: 0 auto; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
-  .head-text { min-width: 0; }
+  header { padding-block: 10px; max-width: 1180px; margin: 0 auto; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  /* dark green band across the whole width */
+  header { background: var(--topbar); color: #fff; box-shadow: 0 0 0 100vmax var(--topbar); clip-path: inset(0 -100vmax); margin-bottom: 14px; }
+  header h1 { color: #fff; }
+  header .back, header .status { color: rgba(255,255,255,.78); }
+  header .back:hover { color: #fff; }
+  header .theme-toggle, header .panel-toggle { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); color: #fff; }
+  header .theme-toggle:hover, header .panel-toggle:hover { border-color: #fff; }
+  header .panel-toggle[aria-expanded="true"] { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.55); }
+  /* logo in the left corner of the bar */
+  .bar-logo { flex: none; display: block; line-height: 0; }
+  .bar-logo img { display: block; height: 46px; width: auto; }
+  /* back to the yard: a button */
+  header .back { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); color: #fff; text-decoration: none; }
+  header .back:hover { border-color: #fff; background: rgba(255,255,255,.18); text-decoration: none; }
+  /* the normal "saved to the shared sheet" note is not shown; problems (PIN, offline…) still are */
+  .status[data-state="shared"] { display: none !important; }
+  /* light / dark: a floating round button beside the house name */
+  .map-head .theme-toggle { grid-area: theme; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(0,0,0,.16); }
+  .map-head .theme-toggle svg { width: 20px; height: 20px; }
+  .map-head .theme-label { display: none; }
+
+  /* bar: left corner buttons · centred title · right corner */
+  header { display: grid !important; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 16px; }
+  .bar-left { display: flex; align-items: center; gap: 10px; justify-self: start; min-width: 0; }
+  .bar-right { display: flex; align-items: center; gap: 10px; justify-self: end; }
+  header .head-text { flex-direction: column; align-items: center; justify-content: center; text-align: center; row-gap: 0; }
+  header .head-text .status { font-size: .75rem; }
+  header .back { margin: 0; white-space: nowrap; }
+  @media (max-width: 700px) {
+    header { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+    header .head-text { grid-column: 1 / -1; grid-row: 2; }
+  }
+  /* one thin row: back link · title · save status */
+  .head-text { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 2px; }
+  .head-text .back { margin: 0; }
+  .head-text .status { margin: 0; }
+  /* show / hide the side panel (computer, iPad sideways) */
+  .panel-toggle {
+    flex: none; display: none; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 999px; font-size: .85rem;
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  }
+  .panel-toggle:hover { border-color: var(--pink-strong); }
+  .panel-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .panel-toggle[aria-expanded="true"] { background: var(--pink-soft); border-color: var(--pink); }
+  @media (min-width: 900px) { .panel-toggle { display: inline-flex; } }
   .theme-toggle {
     flex: none; display: inline-flex; align-items: center; gap: 6px;
     padding: 8px 12px; border-radius: 999px; font-size: .85rem;
@@ -94,7 +141,7 @@
   @media (max-width: 480px) { .theme-label { display: none; } .theme-toggle { padding: 9px; } }
   .back { display: inline-block; margin-bottom: 6px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 600; }
   .back:hover { color: var(--ink); text-decoration: underline; }
-  h1 { font-size: 1.5rem; font-weight: 400; color: var(--heading); margin: 0; text-wrap: balance; }
+  h1 { font-size: 1.25rem; font-weight: 400; color: var(--heading); margin: 0; text-wrap: balance; }
   b, strong { font-weight: 600; }
   header p { margin: 4px 0 0; color: var(--muted); }
   .status { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; color: var(--muted); }
@@ -108,8 +155,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
   @media (min-width: 900px) {
-    main { grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); align-items: start; }
-    .panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+    main { grid-template-columns: minmax(300px, 340px) minmax(0, 1fr); align-items: start; }
+    .panel { grid-column: 1; grid-row: 1; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+    .map-wrap { grid-column: 2; grid-row: 1; }
+    /* panel hidden: the map takes the whole width; the Merkitse kasvi bar floats at the bottom */
+    body.panel-closed main { grid-template-columns: minmax(0, 1fr); }
+    body.panel-closed .panel { display: contents; }
+    body.panel-closed .panel > :not(.amp-bar) { display: none; }
+    body.panel-closed .map-wrap { grid-column: 1; }
+    body.panel-closed .amp-bar { position: fixed; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px));
+      margin: 0; border-radius: 16px; box-shadow: 0 10px 34px rgba(0,0,0,.2); }
+  }
+  /* phones, iPad upright: the panel's cards flow round the map; the view buttons stay above it */
+  @media (max-width: 899px) {
+    main > .panel { display: contents; }
+    .panel > .view-card { order: -1; }
+    .panel > :not(.view-card) { order: 1; }
   }
 
   .map-wrap {
@@ -123,6 +184,78 @@
   svg.map { display: block; width: 100%; height: auto; max-height: calc((100vh - 150px) * var(--map-scale, 1)); margin: 0 auto; touch-action: manipulation; }
   /* phones: the whole house, its name and the legend fit on the screen you can actually see
      (svh leaves out the browser's address bar and toolbar) */
+  /* iPad / computer: every house fills the map card (small houses are no longer drawn small) */
+  @media (min-width: 701px) {
+    svg.map { width: 100% !important; --map-scale: 1 !important; }
+  }
+  /* Ohjeet behind a round (i) button beside the dark-mode button */
+  .map-head { position: relative; }
+  .info-btn { grid-area: info; width: 44px; height: 44px; padding: 0; border-radius: 50%; font: italic 700 1.25rem/1 Georgia, serif;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.16); }
+  .info-btn[aria-expanded="true"] { background: var(--pink); color: var(--pink-ink); border-color: var(--pink-strong); }
+  .info-pop { position: absolute; right: 0; top: 54px; z-index: 12; width: min(360px, calc(100vw - 48px));
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.22); text-align: left; }
+  .info-pop h2 { font-size: .8rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--heading); margin: 0 0 6px; }
+  .info-pop p { margin: 0; font-size: .92rem; }
+  #detail[hidden] { display: none; }
+  /* tasks: card in the panel and marks on the map */
+  .task-card h3.task-title { margin: 0 0 2px; font-size: 1.05rem; }
+  .task-meta, .task-legend, .task-houses { margin: 0 0 8px; font-size: .85rem; color: var(--muted); }
+  .task-desc { margin: 0 0 10px; white-space: pre-wrap; }
+  .task-step p { margin: 0 0 6px; font-size: .9rem; }
+  .task-step .btns { margin-top: 4px; }
+  ul.task-moves { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
+  ul.task-moves li { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  ul.task-moves li b { font-weight: 600; }
+  .task-x { margin-left: auto; width: 28px; height: 28px; padding: 0; border-radius: 50%; line-height: 1; }
+  .task-field { display: block; margin-top: 8px; }
+  .task-field span { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  .task-field input, .task-field textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .task-field textarea { min-height: 70px; resize: vertical; }
+  /* iPad Safari draws date fields wider than the card and ignores width: reset its own look */
+  .task-field { min-width: 0; }
+  .task-field input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 42px; line-height: 1.3; text-align: left; }
+  .task-field input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  .task-field input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; }
+  .task-msg { margin: 8px 0 0; font-size: .88rem; font-weight: 600; color: var(--select); }
+  .task-msg:empty { display: none; }
+  .task-ok { margin: 6px 0; font-size: .9rem; color: var(--plant-stroke); font-weight: 600; }
+  .btn-link { align-self: center; font-size: .88rem; color: var(--heading); }
+  .task-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 2px 0 8px; }
+  .task-seg button { border: 0; border-radius: 0; padding: 8px 18px; background: var(--surface); font-weight: 600; }
+  .task-seg button[aria-pressed="true"] { background: var(--pink); color: var(--pink-ink); }
+  .task-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin: 0 4px 0 6px; }
+  .task-legend .lg-from { border: 3px dashed var(--select); }
+  .task-legend .lg-to { border: 3px dashed var(--focus); }
+  .task-card[hidden] { display: none; }
+  svg.map .sec.t-pend .pot, svg.map .sec.t-pend .shape { stroke: var(--select); stroke-width: 4; }
+  svg.map .sec.t-from .pot, svg.map .sec.t-from .shape { stroke: var(--select); stroke-width: 4; stroke-dasharray: 6 4; }
+  svg.map .sec.t-to .pot, svg.map .sec.t-to .shape { stroke: var(--focus); stroke-width: 4; stroke-dasharray: 6 4; }
+  svg.map.task-view .sec:not(.t-from):not(.t-to):not(.t-new):not(.t-gone) { opacity: .25; }
+  svg.map.task-view .sec.t-from .pot, svg.map.task-view .sec.t-from .shape,
+  svg.map.task-view .sec.t-new .pot, svg.map.task-view .sec.t-new .shape { fill: var(--tc); }
+  svg.map.task-view .sec.t-new .pot, svg.map.task-view .sec.t-new .shape { stroke: var(--focus); stroke-width: 4; }
+  svg.map.task-view .sec.t-gone .pot { fill: var(--plant-empty); stroke: var(--select); stroke-width: 3; stroke-dasharray: 6 4; }
+  svg.map.task-view .sec.t-gone .shape { fill: var(--table-empty); stroke: var(--select); stroke-width: 3; stroke-dasharray: 6 4; }
+  svg.map .task-arrows line { stroke: var(--select); stroke-width: 4; opacity: .75; pointer-events: none; }
+  #task-arrow path { fill: var(--select); }
+  /* the box shown while sliding to choose several spots */
+  svg.map .marquee { fill: var(--accent); fill-opacity: .14; stroke: var(--select); stroke-width: 3; stroke-dasharray: 10 6; pointer-events: none; }
+  /* zoom: two fingers pinch and move the map; + / − / reset buttons in the corner */
+  .zoom-ctl { position: absolute; right: 16px; top: 112px; z-index: 6; display: flex; flex-direction: column; gap: 6px; }
+  .zoom-ctl button { width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 1.35rem; font-weight: 700; line-height: 1;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+  .zoom-ctl button:hover { border-color: var(--pink-strong); }
+  .zoom-ctl #zoom-reset { font-size: 1rem; }
+  .zoom-ctl #zoom-reset[hidden] { display: none; }
+  /* iPad / computer: big enough to tap rows easily; a short scroll past the bar shows the whole house */
+  @media (min-width: 900px) {
+    svg.map { max-height: calc((100vh - 130px) * var(--map-scale, 1)); max-height: calc((100svh - 130px) * var(--map-scale, 1)); }
+  }
+  @media (min-width: 701px) and (max-width: 899px) {
+    svg.map { max-height: calc((100vh - 170px) * var(--map-scale, 1)); max-height: calc((100svh - 170px) * var(--map-scale, 1)); }
+  }
   @media (max-width: 700px) {
     svg.map { max-height: calc((100vh - 200px) * var(--map-scale, 1)); max-height: calc((100svh - 200px) * var(--map-scale, 1)); }
   }
@@ -140,10 +273,14 @@
   .sec.plants .pot { fill: var(--plant); stroke: var(--plant-stroke); stroke-width: 2; transition: fill .15s, stroke .15s; }
   .sec.plants.empty .pot { fill: var(--plant-empty); }
   .amp-row { pointer-events: none; }
-  /* each plant has its own colour (--pc, set by applyColors) */
-  svg.map .sec.colored .pot, svg.map .sec.colored .shape { fill: var(--pc); }
-  svg.map .sec.colored .pot { stroke: color-mix(in srgb, var(--pc) 70%, #000); }
-  svg.map .sec.lane.colored .shape { stroke: color-mix(in srgb, var(--pc) 70%, #000); }
+  /* neutral by default: planted = calm green / warm table, empty = pale.
+     A plant's own colour (--pc) shows only when it is chosen in "Kasvit tässä kasvihuoneessa". */
+  .sec.table:not(.empty) .shape { fill: var(--table-filled); }
+  svg.map.focus-plant .sec.focus .pot, svg.map.focus-plant .sec.focus .shape { fill: var(--pc); }
+  svg.map.focus-plant .sec.focus .pot { stroke: color-mix(in srgb, var(--pc) 70%, #000); }
+  svg.map.focus-plant .sec.lane.focus .shape { stroke: color-mix(in srgb, var(--pc) 70%, #000); }
+  svg.map.focus-plant .sec:not(.focus) { opacity: .28; }
+  ul.counts button.on { border-color: var(--pink-strong); box-shadow: inset 0 0 0 1px var(--pink-strong); background: var(--pink-soft); }
   svg.map { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   svg.map.painting { cursor: crosshair; }
   svg.map .sec.plants, svg.map .sec.plants *, svg.map.locked, svg.map.locked * { touch-action: none !important; }
@@ -178,28 +315,33 @@
   svg.map .sec:focus-visible .shape, svg.map .sec.plants:focus-visible .hit { stroke: var(--focus); stroke-width: 4; stroke-dasharray: none; }
 
   /* switching between houses: arrows, dots, swipe */
-  .house-nav {
-    max-width: 1180px; margin: 0 auto; padding-block: 6px 8px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
+  .map-head {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 10px;
+    grid-template-areas: "prev dots next info theme" "title title title title title"; row-gap: 6px; margin-bottom: 2px;
   }
-  .house-nav a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); border-radius: 14px; min-height: 52px; min-width: 0; }
-  .hn-prev { justify-self: start; padding: 6px 14px 6px 8px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; }
+  .map-head .map-title { grid-area: title; margin: 4px 0 0; white-space: nowrap; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 400; }
+  .house-nav { display: contents; }
+  .house-nav[hidden] { display: none; }
+  .hn-prev { grid-area: prev; }
+  .hn-next { grid-area: next; }
+  .hn-dots { grid-area: dots; justify-content: center; }
+  .house-nav a { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); border-radius: 12px; min-height: 42px; min-width: 0; }
+  .hn-prev { justify-self: start; padding: 4px 12px 4px 6px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; }
   .hn-prev:hover { border-color: var(--pink-strong); background: var(--pink-soft); }
-  .hn-next { justify-self: end; padding: 6px 8px 6px 16px; background: var(--pink); color: var(--pink-ink) !important; border: 1.5px solid var(--pink-strong); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.14); }
+  .hn-next { justify-self: end; padding: 4px 6px 4px 14px; background: var(--pink); color: var(--pink-ink) !important; border: 1.5px solid var(--pink-strong); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.14); }
   .hn-next:hover { background: var(--pink-strong); }
   .hn-label { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; text-align: right; }
   .hn-label small { font-size: .72rem; font-weight: 600; opacity: .75; text-transform: uppercase; letter-spacing: .06em; }
   .hn-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hn-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 1.5rem; font-weight: 800; line-height: 1; }
+  .hn-arrow { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-size: 1.3rem; font-weight: 800; line-height: 1; }
   .hn-prev .hn-arrow { background: var(--bg); }
-  .hn-next .hn-arrow { background: #fff; color: var(--pink-strong); font-size: 1.8rem; }
+  .hn-next .hn-arrow { background: #fff; color: var(--pink-strong); font-size: 1.5rem; }
   .hn-dots { display: flex; gap: 7px; align-items: center; }
   .hn-dots a { width: 12px; height: 12px; min-height: 0; border-radius: 50%; background: var(--line); padding: 0; }
   .hn-dots a[aria-current="page"] { background: var(--pink-strong); width: 26px; border-radius: 999px; }
   @media (max-width: 560px) {
-    .house-nav { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
-    .hn-dots { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+    .hn-next .hn-label { display: none; }
+    .hn-next { padding: 6px; }
     .hn-prev .hn-name { display: none; }
     .hn-prev { padding: 6px; }
   }
@@ -219,9 +361,7 @@
   main.leaving-prev { transform: translateX(36px); opacity: 0; transition: transform .14s ease-in, opacity .14s ease-in; }
   @media (prefers-reduced-motion: reduce) { main.slide-next, main.slide-prev { animation: none; } main.leaving-next, main.leaving-prev { transition: none; } }
 
-  /* view buttons above the map: choose which kind to show */
-  .view-bar { max-width: 1180px; margin: 0 auto; padding-block: 4px 6px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  /* view buttons (first card of the panel): choose which kind to show */
   .view-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   .view-buttons button {
     display: inline-flex; align-items: center; gap: 8px;
@@ -236,6 +376,16 @@
   .kind-table .kdot { width: 16px; height: 11px; border-radius: 3px; background: var(--table); border: 1.5px solid var(--table-stroke); }
   .kind-lane .kdot { width: 5px; height: 16px; border-radius: 3px; background: var(--plant); border: 1.5px solid var(--plant-stroke); }
   .kind-plants .kdot { width: 13px; height: 13px; border-radius: 50%; background: var(--plant); border: 1.5px solid var(--plant-stroke); }
+  /* in the side panel: one tidy list, count on the right */
+  @media (min-width: 900px) {
+    .view-card .view-buttons { display: grid; gap: 6px; }
+    .view-card .view-buttons button { padding: 8px 14px; }
+    .view-card .view-buttons .count { margin-left: auto; }
+  }
+  @media (max-width: 899px) {
+    .view-card { background: none; border: 0; padding: 0; }
+    .view-card h2 { display: none; }
+  }
   @media (max-width: 480px) {
     .view-buttons { display: grid; grid-template-columns: 1fr 1fr; }
     .view-buttons button { justify-content: center; padding: 10px 8px; font-size: .9rem; }
@@ -272,7 +422,7 @@
   .tip b { display: block; }
 
   /* panel */
-  .panel { display: grid; gap: 14px; }
+  .panel { display: grid; gap: 14px; align-content: start; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
   .card h2 { font-size: .8rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--heading); margin: 0 0 8px; }
   input[type=search], input[type=text], textarea {
@@ -300,6 +450,8 @@
     border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; box-shadow: 0 10px 34px rgba(0,0,0,.2);
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .amp-bar[hidden] { display: none; }
+  body.task-drafting #amp-bar, body.task-drafting #detail { display: none !important; }
+  .task-card .task-stepno { margin: 0 0 4px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent, #c2457a); }
   /* computer / iPad sideways: a card in the side panel, right under Valittu */
   @media (min-width: 900px) {
     .amp-bar { position: static; transform: none; width: auto; box-shadow: none; border-radius: 14px; margin-top: 12px;
@@ -387,7 +539,7 @@
   ul.list .s { display: block; font-weight: 600; }
   ul.list .s.none { font-weight: 400; font-style: italic; color: var(--muted); }
   ul.list li.hidden { display: none; }
-  #detail h2.counts-title { margin-top: 20px; }
+  #counts h2.counts-title { margin-top: 0; }
   ul.counts { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
   ul.counts button { width: 100%; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left;
     font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
@@ -416,36 +568,81 @@
     font-size: .76rem; letter-spacing: .02em;
   }
   .site-footer b { color: #fff; font-weight: 500; }
+
+  /* ---- app layout: the page itself never scrolls (no rubber-band bounce on iPad);
+     the side panel and the map scroll on their own, with a visible scrollbar ---- */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { height: 100vh; height: 100dvh; min-height: 0 !important; }
+  body > header { flex: none; }
+  body > main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 16px; }
+  @media (min-width: 900px) {
+    body > main { overflow: hidden; grid-template-rows: minmax(0, 1fr); align-items: stretch !important; padding-bottom: 12px; }
+    body > main > .map-wrap { position: relative; }
+    body > main > .panel { position: static; }
+    body > main > .panel, body > main > .map-wrap { max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  }
+  /* iPad / computer: the whole house always fits in the map card, no scrolling inside it.
+     The card is a column; the drawing takes whatever height is left and keeps its shape
+     (zoom with + / − or two fingers for a closer look). */
+  @media (min-width: 701px) {
+    body > main > .map-wrap { display: flex; flex-direction: column; overflow: hidden !important; }
+    body > main > .map-wrap > .map-head, body > main > .map-wrap > .legend { flex: none; }
+    body > main > .map-wrap > svg.map { flex: 1 1 0; min-height: 0; height: 0; max-height: none !important; width: 100% !important; }
+  }
+  @media (min-width: 701px) and (max-width: 899px) {
+    /* iPad upright: the bar, the Näytä buttons and the whole map card fit on one screen */
+    body > main > .map-wrap { height: calc(100vh - 206px); height: calc(100svh - 206px); min-height: 420px; }
+  }
+  /* scrollbars always shown, in the page's own colours */
+  body > main, .panel, .map-wrap { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+  body > main::-webkit-scrollbar, .panel::-webkit-scrollbar, .map-wrap::-webkit-scrollbar { width: 10px; height: 10px; -webkit-appearance: none; }
+  body > main::-webkit-scrollbar-thumb, .panel::-webkit-scrollbar-thumb, .map-wrap::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+  body > main::-webkit-scrollbar-track, .panel::-webkit-scrollbar-track, .map-wrap::-webkit-scrollbar-track { background: transparent; }
 </style>
 </head>
 <body>
 <header>
-  <div class="head-text">
-    <a class="back" id="back" href="index.html">← Takaisin pihalle</a>
-    <h1 id="page-title">Kasvihuoneen kasvikartta</h1>
-    <div class="status" id="status" data-state="loading">Ladataan merkintöjä…</div>
-  </div>
-  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Vaihda tummaan tilaan">
-    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-    <span class="theme-label">Tumma</span>
+  <div class="bar-left">
+  <a class="bar-logo" href="index.html"><img src="logo.png" alt="Alapihan Puutarha" width="720" height="390"></a>
+  <a class="back" id="back" href="index.html">← Takaisin pihalle</a>
+  <button type="button" class="panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="true" aria-label="Piilota sivupaneeli">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+    <span>Paneeli</span>
   </button>
+  </div>
+  <div class="head-text">
+    <h1 id="page-title">Kasvikartta navigaattori</h1>
+    <div class="status" id="status" data-state="shared"></div>
+  </div>
+  <div class="bar-right"><a class="back" href="tehtavat.html">Tehtävät</a></div>
 </header>
-<nav class="house-nav" id="house-nav" aria-label="Vaihda kasvihuonetta">
-  <a class="hn-prev" id="hn-prev" href="#"><span class="hn-arrow" aria-hidden="true">←</span><span class="hn-name"></span></a>
-  <div class="hn-dots" id="hn-dots"></div>
-  <a class="hn-next" id="hn-next" href="#"><span class="hn-label"><small>Seuraava</small><span class="hn-name"></span></span><span class="hn-arrow" aria-hidden="true">→</span></a>
-</nav>
 <a class="edge-arrow" id="edge-next" href="#" aria-hidden="true" tabindex="-1">→</a>
-<nav class="view-bar" aria-label="Valitse, mitä kartalla näytetään">
-  <div class="view-buttons" id="tabs"></div>
-</nav>
 
 <main>
   <section class="map-wrap" aria-label="Kasvihuoneen pohjapiirros">
-    <h2 class="map-title" id="map-title">Kasvihuone</h2>
+    <div class="map-head">
+      <h2 class="map-title" id="map-title">Kasvihuone</h2>
+      <nav class="house-nav" id="house-nav" aria-label="Vaihda kasvihuonetta">
+        <a class="hn-prev" id="hn-prev" href="#"><span class="hn-arrow" aria-hidden="true">←</span><span class="hn-name"></span></a>
+        <div class="hn-dots" id="hn-dots"></div>
+        <a class="hn-next" id="hn-next" href="#"><span class="hn-label"><small>Seuraava</small><span class="hn-name"></span></span><span class="hn-arrow" aria-hidden="true">→</span></a>
+      </nav>
+      <button type="button" class="info-btn" id="info-btn" aria-expanded="false" aria-controls="info-pop" aria-label="Ohjeet" title="Ohjeet">i</button>
+      <div class="info-pop" id="info-pop" role="dialog" aria-label="Ohjeet" hidden><h2>Ohjeet</h2><p id="info-text"></p></div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Vaihda tummaan tilaan">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <span class="theme-label">Tumma</span>
+      </button>
+
+    </div>
     <svg class="map" id="map" data-tab="all" viewBox="-24 -24 832 1210" role="group" aria-label="Kasvihuoneen pohjapiirros, sisäänkäynti alhaalla"></svg>
     <div class="tip" id="tip" role="presentation"></div>
+    <div class="zoom-ctl" role="group" aria-label="Suurenna karttaa">
+      <button type="button" id="zoom-in" aria-label="Suurenna">+</button>
+      <button type="button" id="zoom-out" aria-label="Pienennä">−</button>
+      <button type="button" id="zoom-reset" aria-label="Näytä koko kasvihuone" title="Näytä koko kasvihuone" hidden>⤢</button>
+    </div>
     <div class="legend">
       <span><i class="sw"></i>Pöytä</span>
       <span><i class="sw l"></i>Kukkakouru (1–4)</span>
@@ -454,12 +651,7 @@
     </div>
   </section>
 
-  <aside class="panel">
-    <div class="card">
-      <h2>Etsi kasvi</h2>
-      <input type="search" id="search" placeholder="esim. tomaatti, basilika…" aria-label="Etsi kasveja">
-    </div>
-
+  <aside class="panel" id="panel">
     <div class="card" id="detail" aria-live="polite"></div>
     <div class="amp-bar" id="amp-bar" role="region" aria-label="Valitut kohdat" hidden>
       <div class="amp-info"><b id="amp-count"></b><span>Napauta muita kohtia tai liu'uta sormella niiden yli (hiirellä oikea painike pohjassa).</span></div>
@@ -469,12 +661,24 @@
         <button type="button" id="amp-cancel">Peruuta</button>
       </div>
     </div>
+
+    <div class="card task-card" id="task-card" hidden></div>
+
+    <nav class="card view-card" aria-label="Valitse, mitä kartalla näytetään">
+      <h2>Näytä</h2>
+      <div class="view-buttons" id="tabs"></div>
+    </nav>
+
+    <div class="card">
+      <h2>Etsi kasvi</h2>
+      <input type="search" id="search" placeholder="esim. tomaatti, basilika…" aria-label="Etsi kasveja">
+    </div>
+
+    <div class="card" id="counts"></div>
+
   </aside>
 </main>
 
-<footer class="site-footer">
-  <b>Alapihan Puutarha</b> Kasvihuonekartta – oikeudet muutoksiin pidätetään.
-</footer>
 
 <div class="pop-backdrop" id="pop" hidden>
   <div class="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title">
@@ -751,7 +955,10 @@ let canWrite = true;
 let db = null;
 
 const statusEl = document.getElementById("status");
-function setStatus(state, text) { statusEl.dataset.state = state; statusEl.textContent = text; }
+function setStatus(state, text) {
+  statusEl.dataset.state = state; statusEl.textContent = text;
+  try { renderTaskCard(); } catch (e) { /* page still starting up */ }
+}
 
 function loadLocal() {
   try {
@@ -852,6 +1059,11 @@ function applyRemote(docs) {
 
 /* Reading the sheet needs the PIN as well, so nobody outside the family can read it.
    Returns null while the lock screen is waiting for the PIN. */
+/* Shared copy of the sheet on this device: every page shows it at once when it opens and
+   the sheet is then read again quietly (every 15 s, and when the tab comes back). */
+const SHEET_CACHE = "alapiha-sheet-cache", TASKS_CACHE = "alapiha-tasks-cache";
+function readCache(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } }
+function writeCache(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* ignore */ } }
 async function fetchSections() {
   const pin = getPin();
   if (!pin) return null;
@@ -861,6 +1073,7 @@ async function fetchSections() {
   if (!out.ok && out.error === "bad id") out = await (await fetch(SHEETS_URL + "?t=" + Date.now())).json(); // older script
   if (!out.ok && out.error === "bad pin") { setPin(""); askPin("bad"); return null; }
   if (!out.ok) throw new Error(out.error || "read failed");
+  writeCache(SHEET_CACHE, out.sections || {});
   return out.sections || {};
 }
 async function loadSheet() {
@@ -869,6 +1082,9 @@ async function loadSheet() {
   if (!sections) return false;
   // ignore a read that overlapped a save: it may show the sheet from before the save
   if (busy || pendingSaves || seq !== writeSeq) return;
+  showSheet(sections);
+}
+function showSheet(sections) {
   // every plant name in every greenhouse, so a plant gets the same colour everywhere
   allPlantNames = Object.entries(sections).filter(([id]) => !id.startsWith("L-")).map(([, d]) => String(d.species || ""));
   const entries = Object.entries(sections)
@@ -880,12 +1096,14 @@ async function loadSheet() {
 function connectSheets() {
   mode = "sheets";
   if (window.PinGate) PinGate.init(SHEETS_URL);
-  setStatus("loading", "Ladataan merkintöjä…");
+  const cached = getPin() && readCache(SHEET_CACHE);
+  if (cached) showSheet(cached);   // last copy on this device, right away – no "loading" text
+  else setStatus("loading", "Ladataan merkintöjä…");
   let ok = false;
   const tick = async () => {
     try {
       if (await loadSheet() === false) { ok = false; setStatus("loading", "Kirjoita PIN-koodi, niin merkinnät näkyvät"); return; }
-      if (!ok) setStatus("shared", "Merkinnät tallentuvat yhteiseen Google-taulukkoon ja näkyvät kaikille");
+      if (!ok && statusEl.dataset.state !== "shared") setStatus("shared", "Merkinnät tallentuvat yhteiseen Google-taulukkoon ja näkyvät kaikille");
       ok = true;
     } catch (e) {
       ok = false;
@@ -1168,22 +1386,45 @@ function paintAdd(id) {
   paint.add(id);
   if (!ampSel.includes(id)) setAmpSel([...ampSel, id]);
 }
+/* While sliding, a box from where the finger started to where it is now shows
+   the area being chosen: every spot of the same kind inside it is chosen too. */
+function toSvg(x, y) { return new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); }
+function centreOf(id) {
+  if (GEOM[id]?.pt) return { x: GEOM[id].pt[0], y: GEOM[id].pt[1] };
+  const b = nodes[id].g.getBBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+function paintRect(x, y) {
+  if (!paint || !paint.origin) return;
+  const a = paint.origin, b = toSvg(x, y);
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  if (!paint.box) paint.box = el("rect", { class: "marquee", rx: 8 }, svg);
+  Object.entries({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 }).forEach(([k, v]) => paint.box.setAttribute(k, v));
+  const inBox = paint.centres.filter(c => c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1).map(c => c.id);
+  const want = new Set([...paint.before, ...paint, ...inBox]);
+  if (want.size !== ampSel.length || ampSel.some(id => !want.has(id))) setAmpSel([...want]);
+}
 /* The map stays frozen for anyone who can save: a finger never scrolls, zooms or
    swipes the page on the map, and sliding anywhere on it chooses amppelit.
    The page scrolls from outside the map. */
 const mapLocked = () => canWrite;
 function syncMapLock() { svg.classList.toggle("locked", mapLocked()); }
-function startPaint(id) {
+function startPaint(id, x, y) {
   const kind = byId(id).kind;
   if (activeTab !== "all" && activeTab !== kind && !search.value.trim()) setTab(kind, false);
   paint = new Set();
   paint.kind = kind;
+  paint.before = [...ampSel];
+  if (x != null) {
+    paint.origin = toSvg(x, y);
+    paint.centres = sections.filter(s => s.kind === kind).map(s => ({ id: s.id, ...centreOf(s.id) }));
+  }
   svg.classList.add("painting");
   tip.classList.remove("show");
   paintAdd(id);
 }
 function endPaint() {
   if (!paint) return;
+  paint.box?.remove();
   paint = null;
   svg.classList.remove("painting");
   skipClick = true;                       // the press that ended the slide is not a click
@@ -1194,24 +1435,106 @@ function endPaint() {
 svg.addEventListener("pointerdown", e => {
   if (!canWrite || e.pointerType !== "mouse" || e.button !== 2) return;
   const id = spotAt(e.clientX, e.clientY);
-  if (id) { e.preventDefault(); startPaint(id); }
+  if (id) { e.preventDefault(); startPaint(id, e.clientX, e.clientY); }
 });
 svg.addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse" || !paint) return;
   const last = paint.last || [e.clientX, e.clientY];
   paintAlong(last[0], last[1], e.clientX, e.clientY);
+  paintRect(e.clientX, e.clientY);
   paint.last = [e.clientX, e.clientY];
 });
 window.addEventListener("pointerup", e => { if (e.pointerType === "mouse") endPaint(); });
 
+/* ---------------- zoom ----------------
+   Two fingers pinch to zoom and move the map (one finger still chooses spots).
+   + / − buttons, and ctrl/trackpad pinch on a computer. Zooming changes the viewBox. */
+const zoom = { base: null, z: 1, cx: 0, cy: 0, g: null, lastPinch: 0 };
+const ZMAX = 5;
+function zoomBase() {
+  if (!zoom.base) { const v = svg.viewBox.baseVal; zoom.base = { x: v.x, y: v.y, w: v.width, h: v.height }; zoom.cx = v.x + v.width / 2; zoom.cy = v.y + v.height / 2; }
+  return zoom.base;
+}
+function applyZoom() {
+  const b = zoomBase();
+  zoom.z = Math.min(ZMAX, Math.max(1, zoom.z));
+  const w = b.w / zoom.z, h = b.h / zoom.z;
+  zoom.cx = Math.min(b.x + b.w - w / 2, Math.max(b.x + w / 2, zoom.cx));   // stay inside the house
+  zoom.cy = Math.min(b.y + b.h - h / 2, Math.max(b.y + h / 2, zoom.cy));
+  svg.setAttribute("viewBox", `${zoom.cx - w / 2} ${zoom.cy - h / 2} ${w} ${h}`);
+  document.getElementById("zoom-reset").hidden = zoom.z <= 1.001;
+  svg.classList.toggle("zoomed", zoom.z > 1.001);
+}
+// the drawn area on screen (constant while zooming, since the shape stays the same)
+function contentBox() {
+  const m = svg.getScreenCTM(), v = svg.viewBox.baseVal;
+  return { L: m.e + m.a * v.x, T: m.f + m.d * v.y, W: m.a * v.width, H: m.d * v.height };
+}
+function svgPointAt(clientX, clientY) {
+  const c = contentBox(), v = svg.viewBox.baseVal;
+  return { x: v.x + (clientX - c.L) / c.W * v.width, y: v.y + (clientY - c.T) / c.H * v.height };
+}
+function zoomAt(clientX, clientY, newZ) {
+  const b = zoomBase(), c = contentBox(), p = svgPointAt(clientX, clientY);
+  zoom.z = Math.min(ZMAX, Math.max(1, newZ));
+  const w = b.w / zoom.z, h = b.h / zoom.z;
+  zoom.cx = p.x - ((clientX - c.L) / c.W - .5) * w;
+  zoom.cy = p.y - ((clientY - c.T) / c.H - .5) * h;
+  applyZoom();
+}
+function zoomCenter(f) { const r = svg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, zoom.z * f); }
+document.getElementById("zoom-in").onclick = () => zoomCenter(1.5);
+document.getElementById("zoom-out").onclick = () => zoomCenter(1 / 1.5);
+document.getElementById("zoom-reset").onclick = () => { zoom.z = 1; applyZoom(); };
+svg.addEventListener("wheel", e => {            // trackpad pinch (and ctrl + wheel)
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, zoom.z * Math.exp(-e.deltaY / 100));
+}, { passive: false });
+const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+svg.addEventListener("touchstart", e => {
+  if (e.touches.length !== 2) return;
+  e.preventDefault();
+  touchPick = null; endPaint();                 // a second finger cancels choosing
+  const m = mid(e.touches), c = contentBox();
+  zoom.g = { d0: dist(e.touches), z0: zoom.z, p0: svgPointAt(m.x, m.y), c };
+}, { passive: false });
+svg.addEventListener("touchmove", e => {
+  if (!zoom.g || e.touches.length !== 2) return;
+  e.preventDefault();
+  const g = zoom.g, b = zoomBase(), m = mid(e.touches);
+  zoom.z = Math.min(ZMAX, Math.max(1, g.z0 * dist(e.touches) / g.d0));
+  const w = b.w / zoom.z, h = b.h / zoom.z;
+  zoom.cx = g.p0.x - ((m.x - g.c.L) / g.c.W - .5) * w;
+  zoom.cy = g.p0.y - ((m.y - g.c.T) / g.c.H - .5) * h;
+  applyZoom();
+  zoom.lastPinch = Date.now();
+}, { passive: false });
+function endPinch(e) {
+  if (!zoom.g) return;
+  if (e.touches.length < 2) { zoom.g = null; zoom.lastPinch = Date.now(); }
+  if (e.touches.length === 0) touchPick = null;
+}
+svg.addEventListener("touchend", endPinch);
+svg.addEventListener("touchcancel", endPinch);
+
 // finger (iPad, phone)
 svg.addEventListener("touchstart", e => {
-  if (!canWrite || e.touches.length > 1) { touchPick = null; endPaint(); return; }   // two fingers: zoom as usual
+  if (!canWrite || e.touches.length > 1) { touchPick = null; endPaint(); return; }   // two fingers: zoom (above)
+  if (zoom.g || Date.now() - zoom.lastPinch < 300) return;   // the finger left over from a pinch does nothing
   // the finger has to start on (or right next to) an amppeli; anywhere else scrolls
   const t = e.touches[0], id = spotAt(t.clientX, t.clientY);
   if (!id && !mapLocked()) return;        // map not frozen and no amppeli here: scroll normally
   e.preventDefault();                     // keep the map still: this finger chooses amppelit
   touchPick = { start: id, painting: false, x: t.clientX, y: t.clientY };
+  // hold the finger still for a moment: show the plant's name (iPad has no hover)
+  const held = touchPick, tx = t.clientX, ty = t.clientY;
+  if (id) held.timer = setTimeout(() => {
+    if (touchPick !== held || held.painting) return;
+    held.tipShown = true;
+    showTip(id, { clientX: tx, clientY: ty - 30 });
+  }, 450);
 }, { passive: false });
 svg.addEventListener("touchmove", e => {
   if (!touchPick) return;
@@ -1220,16 +1543,21 @@ svg.addEventListener("touchmove", e => {
   const id = touchPick.start ? spotOfKind(t.clientX, t.clientY, byId(touchPick.start).kind) : spotAt(t.clientX, t.clientY);
   if (!touchPick.painting) {
     if (!id || id === touchPick.start) return;
+    if (touchPick.tipShown) return;       // finger is reading a name, not choosing
+    clearTimeout(touchPick.timer);
     touchPick.painting = true;
-    startPaint(touchPick.start || id);
+    startPaint(touchPick.start || id, touchPick.x, touchPick.y);
   }
   paintAlong(touchPick.x, touchPick.y, t.clientX, t.clientY);
+  paintRect(t.clientX, t.clientY);
   touchPick.x = t.clientX; touchPick.y = t.clientY;
 }, { passive: false });
 svg.addEventListener("touchend", e => {
   if (!touchPick) return;
   const p = touchPick; touchPick = null;
   e.preventDefault();
+  clearTimeout(p.timer);
+  if (p.tipShown) { setTimeout(() => tip.classList.remove("show"), 1500); return; }   // a long press only shows the name
   if (p.painting) { endPaint(); return; }
   // no slide: a plain tap on whatever is under the finger
   const t = e.changedTouches[0];
@@ -1269,8 +1597,8 @@ function showTip(id, e) {
 }
 function moveTip(e) {
   const r = wrap.getBoundingClientRect();
-  tip.style.left = (e.clientX - r.left) + "px";
-  tip.style.top = (e.clientY - r.top) + "px";
+  tip.style.left = (e.clientX - r.left + wrap.scrollLeft) + "px";
+  tip.style.top = (e.clientY - r.top + wrap.scrollTop) + "px";
 }
 
 function select(id) {
@@ -1423,18 +1751,15 @@ pop.addEventListener("keydown", e => {
 const detail = document.getElementById("detail");
 
 function renderDetail() {
+  renderCounts();
+  renderTaskCard();
   detail.innerHTML = "";
-  // instructions until a spot is chosen, then that spot's details
-  const h = document.createElement("h2"); h.textContent = selectedId ? "Valittu" : "Ohjeet";
+  // the instructions live behind the (i) button; this card only shows what is chosen
+  document.getElementById("info-text").textContent = TABS.find(t => t.kind === activeTab).hint;
+  detail.hidden = !selectedId;
+  if (!selectedId) return;
+  const h = document.createElement("h2"); h.textContent = "Valittu";
   detail.appendChild(h);
-
-  if (!selectedId) {
-    const p = document.createElement("p"); p.className = "hint";
-    p.textContent = TABS.find(t => t.kind === activeTab).hint;
-    detail.appendChild(p);
-    renderCounts();
-    return;
-  }
   if (ampSel.length > 1) {
     const h3 = document.createElement("h3"); h3.textContent = describePots(ampSel);
     detail.append(h3);
@@ -1461,10 +1786,13 @@ function renderDetail() {
   detail.appendChild(btns);
 }
 
-/* Under Ohjeet: how many of each plant this greenhouse has. Tapping a plant
+/* Own card under Etsi kasvi: how many of each plant this greenhouse has. Tapping a plant
    searches for it, so its spots light up on the map. */
 const KIND_WORDS = { plants: ["amppeli", "amppelia"], table: ["pöydän osa", "pöydän osaa"], lane: ["kukkakouru", "kukkakourua"] };
+const countsEl = document.getElementById("counts");
 function renderCounts() {
+  const detail = countsEl;   // everything below is drawn into the counts card
+  detail.innerHTML = "";
   const byPlant = new Map();
   for (const s of sections) {
     const name = s.species.trim();
@@ -1502,7 +1830,9 @@ function renderCounts() {
     }
     b.append(num, name, where);
     b.title = "Näytä kartalla";
-    b.onclick = () => { search.value = search.value.trim().toLowerCase() === e.name.toLowerCase() ? "" : e.name; renderList(); applySearch(); };
+    if (focusPlant === e.name.toLowerCase()) b.classList.add("on");
+    b.setAttribute("aria-pressed", String(focusPlant === e.name.toLowerCase()));
+    b.onclick = () => setFocusPlant(focusPlant === e.name.toLowerCase() ? null : e.name);
     li.appendChild(b);
     ul.appendChild(li);
   });
@@ -1627,8 +1957,21 @@ function applyColors() {
     g.classList.toggle("colored", !!c);
     if (c) g.style.setProperty("--pc", c); else g.style.removeProperty("--pc");
   }
+  applyFocus();
 }
 const colorOf = name => plantColor.get(String(name || "").trim().toLowerCase());
+/* Tapping a plant in "Kasvit tässä kasvihuoneessa" colours just that plant on the map
+   and fades the rest; tapping it again goes back to the neutral map. */
+let focusPlant = null;
+function setFocusPlant(name) {
+  focusPlant = name ? name.trim().toLowerCase() : null;
+  applyFocus();
+  renderCounts();
+}
+function applyFocus() {
+  svg.classList.toggle("focus-plant", !!focusPlant);
+  for (const s of sections) nodes[s.id]?.g.classList.toggle("focus", !!focusPlant && s.species.trim().toLowerCase() === focusPlant);
+}
 
 /* ---------------- search ----------------
    Searching looks through all three tabs at once. */
@@ -1677,6 +2020,293 @@ function setTab(kind, clearSelection) {
   applySearch();
   renderDetail();
 }
+
+/* ---------------- tasks (Tehtävät) ----------------
+   Building a move task: choose plants on the map → "Siirrä nämä", then choose the
+   same number of spots (in this or another house) → "Siirrä tänne". The draft is kept
+   in this browser, so you can switch houses in the middle. Saved tasks live on the
+   sheet's "Tehtävät" tab (apps-script/Code.gs); tehtavat.html lists them.
+   kasvihuone.html?talo=N&tehtava=ID shows one task on the map: now and wanted layout. */
+var TASK_KEY = "alapiha-task-draft";
+var taskDraft = null, taskView = null, taskMode = "now", taskMsg = "", taskBusy = false;
+function houseOfId(full) {
+  for (const [no, pre] of Object.entries(HOUSES)) if (pre && full.startsWith(pre)) return no;
+  return "2";
+}
+function localOf(full) { return houseOfId(full) === HOUSE_NO ? full.slice(HOUSE_PREFIX.length) : null; }
+function loadDraft() { try { taskDraft = JSON.parse(localStorage.getItem(TASK_KEY) || "null"); } catch (e) { taskDraft = null; } }
+function saveDraft() { try { taskDraft ? localStorage.setItem(TASK_KEY, JSON.stringify(taskDraft)) : localStorage.removeItem(TASK_KEY); } catch (e) { /* ignore */ } }
+function fmtDue(d) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : (d || ""); }
+function taskEl() { return document.getElementById("task-card"); }
+function mk(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => { if (k === "class") n.className = v; else if (k.startsWith("on")) n[k] = v; else n.setAttribute(k, v); });
+  kids.flat().forEach(c => c != null && n.append(c));
+  return n;
+}
+// one line per "Siirrä tänne": "6 × Petunia · Kasvihuone 1 → Kasvihuone 2"
+function moveGroups(moves) {
+  const g = new Map();
+  moves.forEach((m, i) => {
+    const key = (m.batch ?? houseOfId(m.from) + ">" + houseOfId(m.to)) + "|" + m.species;
+    if (!g.has(key)) g.set(key, { batch: m.batch, species: m.species, n: 0, from: HOUSE_NAMES[houseOfId(m.from)], to: HOUSE_NAMES[houseOfId(m.to)], fromHouse: houseOfId(m.from), toHouse: houseOfId(m.to) });
+    g.get(key).n++;
+  });
+  return [...g.values()];
+}
+async function taskPost(body) {
+  const pin = getPin();
+  if (!pin) { askPin(); throw new Error("pin"); }
+  const res = await fetch(SHEETS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ pin, by: loggerName() }, body)) });
+  const out = await res.json();
+  if (!out.ok && out.error === "bad pin") { setPin(""); askPin("bad"); throw new Error("pin"); }
+  if (!out.ok && (out.error === "bad id" || out.error === "nothing to save")) throw new Error("old script");
+  if (!out.ok) throw new Error(out.error || "failed");
+  return out;
+}
+function taskErr(e) { return (e.message === "old script"
+  ? "Google-taulukon skripti on vanha: päivitä Apps Script (apps-script/Code.gs), niin tehtävät toimivat."
+  : e.message === "pin" ? "Kirjoita PIN-koodi ja yritä uudelleen." : "Tallennus ei onnistunut. Tarkista verkkoyhteys ja yritä uudelleen."); }
+
+function startDraft() {
+  taskDraft = { name: "", desc: "", due: "", worker: "", moves: [], pending: null, batch: 0 };
+  saveDraft(); taskMsg = "";
+  if (ampSel.length) setAmpSel([]); else renderDetail();
+}
+function draftTakeSources() {
+  const src = ampSel.map(byId).filter(s => s.species.trim());
+  if (!src.length) { taskMsg = "Valitse kartalta kohtia, joissa on kasvi."; renderTaskCard(true); return; }
+  taskDraft.pending = src.map(s => ({ id: HOUSE_PREFIX + s.id, name: HOUSE_NAME + " · " + s.name, species: s.species.trim(), note: s.note || "" }));
+  taskMsg = ""; saveDraft(); setAmpSel([]);
+}
+function draftPlaceTargets() {
+  const p = taskDraft.pending, dst = ampSel.map(byId);
+  if (!p || dst.length !== p.length) return;
+  const b = ++taskDraft.batch;
+  p.forEach((src, i) => taskDraft.moves.push({ from: src.id, fromName: src.name, to: HOUSE_PREFIX + dst[i].id, toName: HOUSE_NAME + " · " + dst[i].name, species: src.species, note: src.note, batch: b }));
+  taskDraft.pending = null; taskMsg = ""; saveDraft(); setAmpSel([]);
+}
+async function saveTask() {
+  const d = taskDraft;
+  if (!d.name.trim()) { taskMsg = "Anna tehtävälle nimi."; renderTaskCard(true); return; }
+  if (!d.moves.length) { taskMsg = "Lisää ainakin yksi siirto."; renderTaskCard(true); return; }
+  taskBusy = true; taskMsg = "Tallennetaan…"; renderTaskCard(true);
+  try {
+    await taskPost({ action: "taskSave", task: { name: d.name, desc: d.desc, due: d.due, worker: d.worker,
+      moves: d.moves.map(({ batch, ...m }) => m) } });
+    taskDraft = null; saveDraft();
+    taskMsg = "saved";
+  } catch (e) { taskMsg = taskErr(e); }
+  taskBusy = false; renderTaskCard(true);
+}
+
+/* the card in the side panel */
+function renderTaskCard(force) {
+  const card = taskEl();
+  if (!card) return;
+  const state = taskView ? "view" : taskDraft ? "draft" : "start";
+  card.hidden = !(canWrite && mode === "sheets") && !taskView;
+  // while a move task is being built, the normal "Merkitse kasvi" bar and Valittu card stay away
+  document.body.classList.toggle("task-drafting", state === "draft" && !card.hidden);
+  if (force || card.dataset.state !== state) { card.dataset.state = state; card.innerHTML = ""; buildTaskCard(card, state); }
+  updateTaskCard(card, state);
+  applyTaskMarks();
+}
+function buildTaskCard(card, state) {
+  if (state === "start") {
+    card.append(mk("h2", {}, "Tehtävät"),
+      taskMsg === "saved" ? mk("p", { class: "task-ok" }, "Tehtävä tallennettu. ", mk("a", { href: "tehtavat.html" }, "Näytä tehtävät →")) : "",
+      mk("div", { class: "btns" },
+        mk("button", { type: "button", class: "primary", onclick: startDraft }, "＋ Uusi siirtotehtävä"),
+        mk("a", { class: "btn-link", href: "tehtavat.html" }, "Kaikki tehtävät")));
+    return;
+  }
+  if (state === "draft") {
+    const d = taskDraft;
+    const field = (label, el) => mk("label", { class: "task-field" }, mk("span", {}, label), el);
+    const inp = (key, attrs) => { const el = mk(attrs.tag || "input", attrs.tag ? {} : { type: attrs.type || "text" }); el.value = d[key] || "";
+      if (attrs.ph) el.placeholder = attrs.ph; el.oninput = () => { d[key] = el.value; saveDraft(); }; return el; };
+    card.append(mk("h2", {}, "Uusi siirtotehtävä"),
+      mk("div", { id: "tc-step", class: "task-step" }),
+      mk("ul", { id: "tc-moves", class: "task-moves" }),
+      field("Nimi", inp("name", { ph: "esim. Petuniat kasvihuoneeseen 2" })),
+      field("Kuvaus", inp("desc", { tag: "textarea", ph: "Mitä pitää tehdä?" })),
+      field("Määräpäivä", inp("due", { type: "date" })),
+      field("Tekijä", inp("worker", { ph: "Kenelle tehtävä on?" })),
+      mk("p", { id: "tc-msg", class: "task-msg" }),
+      mk("div", { class: "btns" },
+        mk("button", { type: "button", class: "primary", id: "tc-save", onclick: saveTask }, "Tallenna tehtävä"),
+        mk("button", { type: "button", onclick: () => { if (confirm("Hylätäänkö tehtäväluonnos?")) { taskDraft = null; saveDraft(); taskMsg = ""; renderTaskCard(true); } } }, "Hylkää")));
+    return;
+  }
+  // view: one saved task
+  const t = taskView;
+  const seg = mk("div", { class: "task-seg", role: "group", "aria-label": "Näytä" },
+    mk("button", { type: "button", "data-m": "now", onclick: () => setTaskMode("now") }, "Nyt"),
+    mk("button", { type: "button", "data-m": "goal", onclick: () => setTaskMode("goal") }, "Tavoite"));
+  const houses = [...new Set(t.moves.flatMap(m => [houseOfId(m.from), houseOfId(m.to)]))].filter(h => h !== HOUSE_NO);
+  card.append(mk("h2", {}, "Tehtävä"),
+    mk("h3", { class: "task-title" }, t.name),
+    mk("p", { class: "task-meta" }, [t.worker && `Tekijä: ${t.worker}`, t.due && `Määräpäivä: ${fmtDue(t.due)}`].filter(Boolean).join(" · ")),
+    t.desc ? mk("p", { class: "task-desc" }, t.desc) : "",
+    seg,
+    mk("p", { class: "task-legend" }, mk("i", { class: "lg-from" }), "otetaan täältä ", mk("i", { class: "lg-to" }), "viedään tänne"),
+    mk("ul", { class: "task-moves" }, moveGroups(t.moves).map(g => mk("li", {}, mk("b", {}, `${g.n} × ${g.species}`), ` · ${g.from} → ${g.to}`))),
+    houses.length ? mk("p", { class: "task-houses" }, "Myös: ", ...houses.map(h => mk("a", { href: `kasvihuone.html?talo=${h}&tehtava=${encodeURIComponent(t.id)}` }, HOUSE_NAMES[h] + " "))) : "",
+    mk("p", { id: "tc-msg", class: "task-msg" }),
+    t.status === "avoin"
+      ? mk("div", { class: "btns" }, mk("button", { type: "button", class: "primary", id: "tc-done", onclick: markTaskDone }, "Merkitse tehdyksi"), mk("a", { class: "btn-link", href: "tehtavat.html" }, "Kaikki tehtävät"))
+      : mk("p", { class: "task-ok" }, t.status === "valmis" ? `Tehty ${t.doneAt ? fmtDate(t.doneAt) : ""}${t.doneBy ? " · " + t.doneBy : ""}` : "Tehtävä on peruttu.", " ", mk("a", { href: "tehtavat.html" }, "Kaikki tehtävät →")));
+}
+function updateTaskCard(card, state) {
+  const msg = card.querySelector("#tc-msg");
+  if (msg) msg.textContent = taskMsg === "saved" ? "" : taskMsg;
+  if (state === "view") {
+    card.querySelectorAll(".task-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === taskMode)));
+    return;
+  }
+  if (state !== "draft") return;
+  const d = taskDraft, step = card.querySelector("#tc-step");
+  step.innerHTML = "";
+  if (d.pending) {
+    const n = d.pending.length, k = ampSel.length;
+    step.append(mk("p", { class: "task-stepno" }, "Vaihe 2/3 · Minne?"),
+      mk("p", {}, mk("b", {}, `${n} × ${[...new Set(d.pending.map(p => p.species))].join(", ")}`),
+      ` – napauta kartalta ${n} kohtaa, minne ne viedään. Toiseen kasvihuoneeseen pääset yläreunan nuolilla.`),
+      mk("div", { class: "btns" },
+        mk("button", { type: "button", class: "primary", onclick: draftPlaceTargets, ...(k === n ? {} : { disabled: "" }) }, `Siirrä tänne (${k}/${n})`),
+        mk("button", { type: "button", onclick: () => { d.pending = null; saveDraft(); renderTaskCard(); } }, "Peruuta")));
+  } else {
+    const k = ampSel.map(byId).filter(s => s.species.trim()).length;
+    step.append(mk("p", { class: "task-stepno" }, d.moves.length ? "Vaihe 3/3 · Täytä tiedot ja tallenna" : "Vaihe 1/3 · Mitä siirretään?"),
+      mk("p", {}, d.moves.length ? "Siirto lisätty. Voit vielä lisätä siirtoja valitsemalla kasveja kartalta." : "Napauta tai liu'uta kartalta kasvit, jotka siirretään."),
+      mk("div", { class: "btns" }, mk("button", { type: "button", class: "primary", onclick: draftTakeSources, ...(k ? {} : { disabled: "" }) }, k ? `Siirrä nämä (${k})` : "Siirrä nämä")));
+  }
+  const ul = card.querySelector("#tc-moves");
+  ul.innerHTML = "";
+  moveGroups(d.moves).forEach(g => ul.append(mk("li", {}, mk("b", {}, `${g.n} × ${g.species}`), ` · ${g.from} → ${g.to} `,
+    mk("button", { type: "button", class: "task-x", "aria-label": "Poista siirto", onclick: () => { d.moves = d.moves.filter(m => m.batch !== g.batch); saveDraft(); renderTaskCard(); } }, "×"))));
+  const save = card.querySelector("#tc-save");
+  if (save) save.disabled = taskBusy;
+}
+
+/* marks on the map: what moves from here, where things go */
+function applyTaskMarks() {
+  const cls = ["t-from", "t-to", "t-pend", "t-new", "t-gone"];
+  Object.values(nodes).forEach(n => { n.g.classList.remove(...cls); n.g.style.removeProperty("--tc"); });
+  svg.querySelector(".task-arrows")?.remove();
+  svg.classList.toggle("task-view", !!taskView);
+  svg.classList.toggle("task-goal", !!taskView && taskMode === "goal");
+  const mark = (full, c, species) => {
+    const id = localOf(full), n = id && nodes[id];
+    if (!n) return;
+    n.g.classList.add(c);
+    if (species) n.g.style.setProperty("--tc", colorOf(species) || "var(--accent)");
+  };
+  if (taskDraft && !taskView) {
+    taskDraft.moves.forEach(m => { mark(m.from, "t-from"); mark(m.to, "t-to"); });
+    (taskDraft.pending || []).forEach(p => mark(p.id, "t-pend"));
+  }
+  if (!taskView) return;
+  const goal = taskMode === "goal";
+  taskView.moves.forEach(m => {
+    mark(m.from, goal ? "t-gone" : "t-from", m.species);
+    mark(m.to, goal ? "t-new" : "t-to", m.species);
+  });
+  // arrows for moves inside this house
+  const here = taskView.moves.filter(m => localOf(m.from) && localOf(m.to));
+  if (!here.length) return;
+  const g = el("g", { class: "task-arrows" }, svg);
+  if (!svg.querySelector("#task-arrow")) {
+    const defs = svg.querySelector("defs") || el("defs", {}, svg);
+    const mkr = el("marker", { id: "task-arrow", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0 0 L10 5 L0 10 z" }, mkr);
+  }
+  here.forEach(m => {
+    const a = centreOf(localOf(m.from)), b = centreOf(localOf(m.to));
+    el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, "marker-end": "url(#task-arrow)" }, g);
+  });
+}
+
+// Nyt shows where the plants are taken from, Tavoite where they go. If none of those spots
+// are in this house, open the house that has them (the destination for Tavoite).
+function setTaskMode(m) {
+  taskMode = m;
+  const t = taskView, key = m === "goal" ? "to" : "from";
+  if (t && !t.moves.some(x => localOf(x[key]))) {
+    const h = t.moves.map(x => houseOfId(x[key])).find(Boolean);
+    if (h && h !== HOUSE_NO) {
+      location.href = `kasvihuone.html?talo=${h}&tehtava=${encodeURIComponent(t.id)}&nayta=${m === "goal" ? "tavoite" : "nyt"}`;
+      return;
+    }
+  }
+  renderTaskCard();
+}
+
+async function markTaskDone() {
+  if (!confirm("Merkitäänkö tehtävä tehdyksi? Kasvit siirtyvät kartalla uusille paikoilleen.")) return;
+  const btn = document.getElementById("tc-done");
+  if (btn) btn.disabled = true;
+  taskMsg = "Tallennetaan…"; renderTaskCard();
+  try {
+    await taskPost({ action: "taskDone", id: taskView.id });
+    taskMsg = "";
+    await loadTaskView();
+    try { await loadSheet(); } catch (e) { /* the next poll shows it */ }
+  } catch (e) { taskMsg = taskErr(e); if (btn) btn.disabled = false; renderTaskCard(); }
+}
+// All tasks are kept on this device (TASKS_CACHE), so a task's dots show at once, also after
+// Nyt/Tavoite opens another house. The sheet is read again quietly every 30 s.
+async function loadTaskView() {
+  const q = new URLSearchParams(location.search), id = q.get("tehtava");
+  if (id && q.get("nayta") === "tavoite" && !taskView) taskMode = "goal";
+  if (id && !taskView) {
+    const c = (readCache(TASKS_CACHE) || []).find(t => t.id === id);
+    if (c) { taskView = c; renderTaskCard(true); }
+  }
+  if (!SHEETS_URL || !getPin()) return;
+  try {
+    const list = (await taskPost({ action: "tasks" })).tasks || [];
+    writeCache(TASKS_CACHE, list);
+    if (!id) return;
+    const fresh = list.find(t => t.id === id) || null;
+    if (fresh && taskView && JSON.stringify(fresh) === JSON.stringify(taskView)) return;
+    taskView = fresh;
+    taskMsg = taskView ? "" : "Tehtävää ei löytynyt.";
+  } catch (e) { if (!id || taskView) return; taskMsg = taskErr(e); }
+  renderTaskCard(true);
+}
+setInterval(() => { if (!document.hidden && !taskBusy) loadTaskView(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !taskBusy) loadTaskView(); });
+loadDraft();
+if (!taskDraft && new URLSearchParams(location.search).get("uusi")) { taskDraft = { name: "", desc: "", due: "", worker: "", moves: [], pending: null, batch: 0 }; saveDraft(); }
+window.addEventListener("pingate-open", loadTaskView);
+setTimeout(loadTaskView, 0);
+window.addEventListener("storage", e => { if (e.key === TASK_KEY) { loadDraft(); renderTaskCard(true); } });
+
+/* ---------------- Ohjeet: (i) button ---------------- */
+const infoBtn = document.getElementById("info-btn"), infoPop = document.getElementById("info-pop");
+function setInfo(open) { infoPop.hidden = !open; infoBtn.setAttribute("aria-expanded", String(open)); }
+infoBtn.addEventListener("click", e => { e.stopPropagation(); setInfo(infoPop.hidden); });
+document.addEventListener("click", e => { if (!infoPop.hidden && !infoPop.contains(e.target)) setInfo(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setInfo(false); });
+
+/* ---------------- side panel: show / hide ----------------
+   Remembered in this browser. */
+const PANEL_KEY = "alapiha-greenhouse-panel";
+const panelBtn = document.getElementById("panel-toggle");
+function setPanelOpen(open) {
+  document.body.classList.toggle("panel-closed", !open);
+  panelBtn.setAttribute("aria-expanded", String(open));
+  panelBtn.setAttribute("aria-label", open ? "Piilota sivupaneeli" : "Näytä sivupaneeli");
+}
+try { setPanelOpen(localStorage.getItem(PANEL_KEY) !== "closed"); } catch (e) { setPanelOpen(true); }
+panelBtn.addEventListener("click", () => {
+  const open = document.body.classList.contains("panel-closed");
+  setPanelOpen(open);
+  try { localStorage.setItem(PANEL_KEY, open ? "open" : "closed"); } catch (e) { /* ignore */ }
+});
 
 /* ---------------- light / dark toggle ----------------
    Follows the device setting until the viewer picks one; the choice
@@ -1768,12 +2398,12 @@ function setupHouseNav() {
     const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = Date.now() - sw.t;
     sw = null;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6 || dt > 700) return;
-    if (!pop.hidden) return;
+    if (!pop.hidden || zoom.g || Date.now() - zoom.lastPinch < 500 || zoom.z > 1.001) return;
     dx < 0 ? goHouse(next, "next") : goHouse(prev, "prev");
   });
   area.addEventListener("pointercancel", () => { sw = null; });
   // a sideways swipe should not scroll or zoom the page
-  document.getElementById("map").style.touchAction = "pan-y pinch-zoom";
+  document.getElementById("map").style.touchAction = "pan-y";   // pinch zooms the map itself (see zoom)
 
   // keyboard: ← → switch houses when not typing
   document.addEventListener("keydown", e => {
@@ -1793,7 +2423,6 @@ function setupHouseNav() {
 
 /* ---------------- init ---------------- */
 document.documentElement.lang = "fi";
-document.getElementById("page-title").textContent = HOUSE_NAME + " · Kasvikartta";
 document.getElementById("map-title").textContent = HOUSE_NAME;
 document.title = HOUSE_NAME + " · Alapihan Puutarha";
 // on claude.ai there is no yard page to go back to

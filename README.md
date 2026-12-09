@@ -33,3 +33,15 @@ Etusivun **Muokkaa ulkopöytiä** -painikkeella voi siirtää pöytiä vetämäl
 lisätä ja poistaa niitä. Jokaisen muutetun pöydän paikka tallentuu taulukkoon omana rivinään (`L-P3` jne.,
 muistiinpanoissa sijainti), joten kaikki näkevät saman järjestyksen. Muokkaus vaatii saman perheen PIN-koodin.
 Jos rivin poistaa taulukosta, pöytä palaa alkuperäiselle paikalleen.
+
+## Tehtävät
+
+**Tehtävät-sivu (`tehtavat.html` → `docs/tehtavat.html`):** avoimet siirtotehtävät ja kaikille näkyvä kirjanpito tehdyistä.
+Uusi tehtävä tehdään kasvihuoneen kartalla (sivupaneelin **Uusi siirtotehtävä**): valitse kasvit → **Siirrä nämä** →
+valitse yhtä monta uutta paikkaa (myös toisesta kasvihuoneesta) → **Siirrä tänne**, anna nimi, kuvaus, määräpäivä ja tekijä.
+Tekijä näkee kartalla nykyisen ja tavoitellun järjestyksen (`kasvihuone.html?talo=N&tehtava=ID`). Kun tehtävä merkitään
+tehdyksi, kasvit siirtyvät Kasvit-välilehdellä uusille paikoilleen. Tehtävät tallentuvat taulukon **Tehtävät**-välilehdelle.
+Kirjautuminen on sama nimi + perheen PIN.
+
+Tehtävät vaativat päivitetyn Apps Scriptin (`apps-script/Code.gs`, versio "2026-12-09 tasks"): liitä koodi, tallenna ja
+*Ota käyttöön → Hallinnoi käyttöönottoja → kynä → Versio: Uusi versio → Ota käyttöön*. Osoite pysyy samana.

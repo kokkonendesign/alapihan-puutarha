@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Tehtävät · Alapihan Puutarha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500;600;700&display=swap">
+<style>
+  /* same look as the yard and greenhouse pages */
+  :root {
+    --bg: #eef5e9; --surface: #ffffff; --ink: #141c2d; --muted: #66705f; --line: #d9d5c8;
+    --plant: #5f9b62; --plant-stroke: #3d7341; --select: #c4581b; --focus: #2d6fd6;
+    --pink: #f48fb1; --pink-strong: #e2769c; --pink-soft: #fde8ef; --pink-ink: #ffffff; --heading: #2e4371; --topbar: #234d2f;
+  }
+  :root[data-theme="dark"] {
+    --bg: #141a16; --surface: #1d241f; --ink: #e8ece4; --muted: #9aa695; --line: #344037;
+    --plant: #6fb06f; --plant-stroke: #9bd29a; --select: #ffb46b; --focus: #7aa8ff;
+    --pink-soft: #4a3040; --heading: #c9d6f2; --topbar: #16301e; color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141a16; --surface: #1d241f; --ink: #e8ece4; --muted: #9aa695; --line: #344037;
+      --plant: #6fb06f; --plant-stroke: #9bd29a; --select: #ffb46b; --focus: #7aa8ff;
+      --pink-soft: #4a3040; --heading: #c9d6f2; --topbar: #16301e; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { background: var(--bg); color: var(--ink); font: 300 15px/1.55 "Roboto Slab", Georgia, serif;
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  b, strong { font-weight: 600; }
+  header {
+    flex: none; background: var(--topbar); color: #fff; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; column-gap: 16px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  }
+  .bar-left { display: flex; align-items: center; gap: 10px; }
+  .bar-logo img { display: block; height: 46px; width: auto; }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 400; color: #fff; text-align: center; }
+  .bar-btn { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); color: #fff; }
+  .bar-btn:hover { border-color: #fff; }
+  @media (max-width: 600px) { header { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; } header h1 { grid-column: 1 / -1; grid-row: 2; } }
+
+  main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    width: 100%; max-width: 1180px; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+    display: grid; gap: 16px; align-content: start; }
+  @media (min-width: 900px) {
+    main { overflow: hidden; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 12px; }
+    main > section { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  }
+  main, main > section { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+  main::-webkit-scrollbar, main > section::-webkit-scrollbar { width: 10px; -webkit-appearance: none; }
+  main::-webkit-scrollbar-thumb, main > section::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+  .col { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  h2 { font-size: .8rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--heading); margin: 0 0 10px; }
+  .col-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10px; }
+  .col-head h2 { margin: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 7px 14px; background: var(--surface); font-weight: 600; font-size: .85rem; }
+  .seg button[aria-pressed="true"] { background: var(--pink); color: var(--pink-ink); }
+  button, .btn { font: inherit; border-radius: 10px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--pink-strong); }
+  .primary { background: var(--pink); color: var(--pink-ink); border-color: var(--pink-strong); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; border-radius: 999px; }
+  .primary:hover { background: var(--pink-strong); }
+  button:disabled { opacity: .55; cursor: progress; }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+  .task + .task { margin-top: 10px; }
+  .task h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+  .task .meta { margin: 2px 0 6px; font-size: .85rem; color: var(--muted); }
+  .task .meta .late { color: var(--select); font-weight: 600; }
+  .task .mine { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pink-ink); background: var(--pink-strong); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .task .desc { margin: 0 0 8px; white-space: pre-wrap; }
+  .task ul { list-style: none; margin: 0 0 10px; padding: 0; font-size: .88rem; display: grid; gap: 3px; }
+  .task .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .empty, .note { color: var(--muted); font-size: .9rem; margin: 6px 0; }
+  .err { color: var(--select); font-weight: 600; font-size: .9rem; }
+  .ledger { list-style: none; margin: 0; padding: 0; }
+  .ledger li { padding: 9px 2px; border-top: 1px solid var(--line); font-size: .9rem; }
+  .ledger li:first-child { border-top: 0; }
+  .ledger .when { color: var(--muted); font-size: .8rem; }
+  .ledger .cancel { color: var(--muted); text-decoration: line-through; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar-left">
+    <a class="bar-logo" href="index.html"><img src="logo.png" alt="Alapihan Puutarha" width="720" height="390"></a>
+    <a class="bar-btn" href="index.html">← Takaisin pihalle</a>
+  </div>
+  <h1>Tehtävät</h1>
+  <div></div>
+</header>
+
+<main>
+  <section class="col" aria-labelledby="open-title">
+    <div class="col-head">
+      <h2 id="open-title">Avoimet tehtävät</h2>
+      <div class="seg" role="group" aria-label="Näytä">
+        <button type="button" data-f="all" aria-pressed="true">Kaikki</button>
+        <button type="button" data-f="mine" aria-pressed="false">Minun</button>
+      </div>
+      <a class="btn primary" href="kasvihuone.html?talo=2&amp;uusi=1">＋ Uusi tehtävä</a>
+    </div>
+    <p class="note">Uusi tehtävä tehdään kartalla: valitse kasvit, paina Siirrä nämä, valitse uudet paikat (vaikka toisesta kasvihuoneesta) ja paina Siirrä tänne.</p>
+    <div id="open"><p class="empty">Ladataan…</p></div>
+  </section>
+  <section class="col" aria-labelledby="ledger-title">
+    <h2 id="ledger-title">Kirjanpito – tehdyt tehtävät</h2>
+    <ul class="ledger" id="ledger"></ul>
+  </section>
+</main>
+
+<script src="pin-gate.js"></script>
+<script>
+/* Tehtävät: open move tasks and the ledger of done ones, from the sheet's
+   "Tehtävät" tab (apps-script/Code.gs). Marking a task done moves the plants. */
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwWY8sem3miGc5jaAXFI-Tpx4VAcDmnkjXZE0Y2FD2aC4Kgof2e7thvC7HCZFCyuNht/exec";
+const HOUSES = { "1": "K1-", "3": "K3-", "4": "K4-", "5": "K5-" };
+const HOUSE_NAMES = { "1": "Tilaushuone A", "2": "Kasvihuone 1", "3": "Kasvihuone 2", "4": "Kasvihuone 3", "5": "Tilaushuone B" };
+const houseOf = id => Object.keys(HOUSES).find(n => id.startsWith(HOUSES[n])) || "2";
+try { const t = localStorage.getItem("alapiha-greenhouse-theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) { /* ignore */ }
+
+let tasks = [], filter = "all", busy = false;
+const $ = id => document.getElementById(id);
+const me = () => (window.PinGate ? PinGate.getName() : "").trim().toLowerCase();
+function mk(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => { if (k === "class") n.className = v; else if (k.startsWith("on")) n[k] = v; else n.setAttribute(k, v); });
+  kids.flat().forEach(c => c != null && c !== "" && n.append(c));
+  return n;
+}
+const fmtDue = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : (d || ""); };
+const fmtMs = ms => { if (!ms) return ""; const d = new Date(ms); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()} klo ${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")}`; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function groups(moves) {
+  const g = new Map();
+  moves.forEach(m => {
+    const k = m.species + "|" + houseOf(m.from) + "|" + houseOf(m.to);
+    if (!g.has(k)) g.set(k, { species: m.species, from: houseOf(m.from), to: houseOf(m.to), n: 0 });
+    g.get(k).n++;
+  });
+  return [...g.values()];
+}
+
+async function post(body) {
+  const pin = window.PinGate ? PinGate.getPin() : "";
+  if (!pin) { if (window.PinGate) PinGate.require(); throw new Error("pin"); }
+  const res = await fetch(SHEETS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ pin, by: window.PinGate ? PinGate.getName() : "" }, body)) });
+  const out = await res.json();
+  if (!out.ok && out.error === "bad pin") { PinGate.setPin(""); PinGate.require("bad"); throw new Error("pin"); }
+  if (!out.ok && (out.error === "bad id" || out.error === "nothing to save")) throw new Error("old script");
+  if (!out.ok) throw new Error(out.error || "failed");
+  return out;
+}
+const errText = e => e.message === "old script"
+  ? "Google-taulukon skripti on vanha. Päivitä Apps Script (apps-script/Code.gs), niin tehtävät toimivat."
+  : e.message === "pin" ? "Kirjoita PIN-koodi, niin tehtävät näkyvät." : "Google-taulukkoon ei saada yhteyttä. Yritä hetken päästä uudelleen.";
+
+const TASKS_CACHE = "alapiha-tasks-cache";
+async function load() {
+  try { tasks = (await post({ action: "tasks" })).tasks || []; try { localStorage.setItem(TASKS_CACHE, JSON.stringify(tasks)); } catch (e) {} render(); }
+  catch (e) { $("open").innerHTML = ""; $("open").append(mk("p", { class: "err" }, errText(e))); }
+}
+function render() {
+  const open = tasks.filter(t => t.status === "avoin" && (filter === "all" || t.worker.trim().toLowerCase() === me()))
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.created - b.created);
+  const box = $("open"); box.innerHTML = "";
+  if (!open.length) box.append(mk("p", { class: "empty" }, filter === "mine" ? "Sinulle ei ole avoimia tehtäviä." : "Ei avoimia tehtäviä."));
+  open.forEach(t => {
+    const houses = [...new Set(t.moves.flatMap(m => [houseOf(m.from), houseOf(m.to)]))];
+    const late = t.due && t.due < today();
+    box.append(mk("article", { class: "task" },
+      mk("h3", {}, t.name, t.worker && t.worker.trim().toLowerCase() === me() ? mk("span", { class: "mine" }, "Sinulle") : ""),
+      mk("p", { class: "meta" }, t.worker ? `Tekijä: ${t.worker}` : "Tekijää ei ole valittu",
+        t.due ? mk("span", { class: late ? "late" : "" }, ` · Määräpäivä ${fmtDue(t.due)}${late ? " (myöhässä)" : ""}`) : "",
+        t.by ? ` · Luonut ${t.by}` : ""),
+      t.desc ? mk("p", { class: "desc" }, t.desc) : "",
+      mk("ul", {}, groups(t.moves).map(g => mk("li", {}, mk("b", {}, `${g.n} × ${g.species}`), ` · ${HOUSE_NAMES[g.from]} → ${HOUSE_NAMES[g.to]}`))),
+      mk("div", { class: "acts" },
+        ...houses.map(h => mk("a", { class: "btn", href: `kasvihuone.html?talo=${h}&tehtava=${encodeURIComponent(t.id)}` }, `Kartalla: ${HOUSE_NAMES[h]}`)),
+        mk("button", { type: "button", class: "primary", onclick: e => done(t, e.currentTarget) }, "Merkitse tehdyksi"),
+        mk("button", { type: "button", onclick: e => cancel(t, e.currentTarget) }, "Peru"))));
+  });
+  const led = $("ledger"); led.innerHTML = "";
+  const past = tasks.filter(t => t.status !== "avoin").sort((a, b) => b.doneAt - a.doneAt);
+  if (!past.length) led.append(mk("li", { class: "empty" }, "Tehtyjä tehtäviä ei vielä ole."));
+  past.forEach(t => led.append(mk("li", {},
+    mk("b", { class: t.status === "peruttu" ? "cancel" : "" }, t.name),
+    t.status === "peruttu" ? " (peruttu)" : ` · ${t.moves.length} ${t.moves.length === 1 ? "siirto" : "siirtoa"}`,
+    mk("div", { class: "when" }, `${t.status === "peruttu" ? "Perui" : "Teki"} ${t.doneBy || "?"} · ${fmtMs(t.doneAt)}${t.worker ? " · tekijäksi merkitty " + t.worker : ""}`))));
+}
+async function done(t, btn) {
+  if (busy || !confirm(`Merkitäänkö "${t.name}" tehdyksi? Kasvit siirtyvät kartalla uusille paikoilleen.`)) return;
+  busy = true; btn.disabled = true;
+  try { await post({ action: "taskDone", id: t.id }); await load(); } catch (e) { alert(errText(e)); btn.disabled = false; }
+  busy = false;
+}
+async function cancel(t, btn) {
+  if (busy || !confirm(`Perutaanko "${t.name}"? Kasvit pysyvät paikoillaan.`)) return;
+  busy = true; btn.disabled = true;
+  try { await post({ action: "taskCancel", id: t.id }); await load(); } catch (e) { alert(errText(e)); btn.disabled = false; }
+  busy = false;
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+if (window.PinGate) PinGate.init(SHEETS_URL);
+window.addEventListener("pingate-open", load);
+// the last copy on this device first, then the sheet
+try { const c = JSON.parse(localStorage.getItem(TASKS_CACHE) || "null"); if (Array.isArray(c) && window.PinGate && PinGate.getPin()) { tasks = c; render(); } } catch (e) {}
+load();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !busy) load(); });
+setInterval(() => { if (!document.hidden && !busy) load(); }, 30000);
+</script>
+</body>
+</html>
