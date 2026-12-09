@@ -24,10 +24,10 @@
     --table: #e7dcc6;
     --table-stroke: #a8916a;
     --table-empty: #f1ece1;
-    --table-filled: #dcc595;
-    --plant: #5f9b62;
-    --plant-stroke: #3d7341;
-    --plant-empty: #c5d6c0;
+    --table-filled: #c9a867;
+    --plant: #2f6b38;
+    --plant-stroke: #1f4a26;
+    --plant-empty: #fbfcf8;
     --accent: #e0882f;
     --accent-soft: #f7d9b5;
     --select: #c4581b;
@@ -46,10 +46,10 @@
       --table: #4a4234;
       --table-stroke: #8d7a58;
       --table-empty: #2c2a24;
-      --table-filled: #6e5c3a;
-      --plant: #6fb06f;
-      --plant-stroke: #9bd29a;
-      --plant-empty: #3b5340;
+      --table-filled: #9a7d45;
+      --plant: #7cc47c;
+      --plant-stroke: #c2ebc1;
+      --plant-empty: #1f2a22;
       --accent: #f0a050;
       --accent-soft: #5a3f22;
       --select: #ffb46b;
@@ -61,8 +61,8 @@
   }
   :root[data-theme="dark"] {
     --bg: #141a16; --surface: #1d241f; --ink: #e8ece4; --muted: #9aa695; --line: #344037;
-    --wall: #b8c7b9; --table: #4a4234; --table-stroke: #8d7a58; --table-empty: #2c2a24; --table-filled: #6e5c3a;
-    --plant: #6fb06f; --plant-stroke: #9bd29a; --plant-empty: #3b5340;
+    --wall: #b8c7b9; --table: #4a4234; --table-stroke: #8d7a58; --table-empty: #2c2a24; --table-filled: #9a7d45;
+    --plant: #7cc47c; --plant-stroke: #c2ebc1; --plant-empty: #1f2a22;
     --accent: #f0a050; --accent-soft: #5a3f22; --select: #ffb46b;
     --badge-bg: #e8ece4; --badge-ink: #141a16; --focus: #7aa8ff;
     color-scheme: dark;
@@ -127,7 +127,29 @@
   .panel-toggle:hover { border-color: var(--pink-strong); }
   .panel-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .panel-toggle[aria-expanded="true"] { background: var(--pink-soft); border-color: var(--pink); }
-  @media (min-width: 900px) { .panel-toggle { display: inline-flex; } }
+  @media (min-width: 701px) { .panel-toggle { display: inline-flex; } }
+  /* iPad upright: the map has the screen to itself; Paneeli slides the panel in over its left side */
+  @media (min-width: 701px) and (max-width: 899px) {
+    main > .panel { display: grid !important; position: fixed; z-index: 40; left: 12px; top: 80px; bottom: 12px;
+      width: min(340px, 86vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 12px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 16px 40px rgba(0,0,0,.28); }
+    main > .panel > * { order: 0 !important; }
+    main > .panel { animation: sheet-in .22s ease-out; }
+    main > .panel.sliding-out { animation: sheet-out .2s ease-in forwards; }
+    /* during a task the panel only steps aside: a strip stays at the left edge with a tab to bring it back */
+    main > .panel { transition: transform .22s ease; }
+    body.panel-peek main > .panel { transform: translateX(-330px); opacity: .9; animation: none; }
+    body.panel-peek .peek-tab { display: flex; }
+    body.panel-closed main > .panel { display: contents !important; animation: none; }
+    body.panel-closed main > .panel > :not(.amp-bar) { display: none !important; }
+  }
+  .peek-tab { display: none; position: fixed; z-index: 41; left: 0; top: 50%; transform: translateY(-50%);
+    writing-mode: vertical-rl; align-items: center; gap: 8px; padding: 16px 9px; border: 0; border-radius: 0 14px 14px 0;
+    background: var(--pink-strong, #e0739c); color: #fff; font-family: inherit; font-size: .9rem; font-weight: 600; line-height: 1; letter-spacing: .03em;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
+  @keyframes sheet-in { from { transform: translateX(-110%); } to { transform: none; } }
+  @keyframes sheet-out { from { transform: none; } to { transform: translateX(-110%); } }
+  @media (prefers-reduced-motion: reduce) { main > .panel { animation: none !important; } }
   .theme-toggle {
     flex: none; display: inline-flex; align-items: center; gap: 6px;
     padding: 8px 12px; border-radius: 999px; font-size: .85rem;
@@ -271,11 +293,12 @@
   .sec.table .shape { fill: var(--table); stroke: var(--table-stroke); stroke-width: 2; }
   .sec.table.empty .shape { fill: var(--table-empty); stroke-dasharray: 4 4; }
   .sec.plants .pot { fill: var(--plant); stroke: var(--plant-stroke); stroke-width: 2; transition: fill .15s, stroke .15s; }
-  .sec.plants.empty .pot { fill: var(--plant-empty); }
+  /* empty pot: pale with a thin dashed rim; planted pot: solid dark green – easy to tell apart */
+  .sec.plants.empty .pot { fill: var(--plant-empty); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
   .amp-row { pointer-events: none; }
   /* neutral by default: planted = calm green / warm table, empty = pale.
      A plant's own colour (--pc) shows only when it is chosen in "Kasvit tässä kasvihuoneessa". */
-  .sec.table:not(.empty) .shape { fill: var(--table-filled); }
+  .sec.table:not(.empty) .shape { fill: var(--table-filled); stroke: var(--table-stroke); stroke-width: 2; stroke-dasharray: none; }
   svg.map.focus-plant .sec.focus .pot, svg.map.focus-plant .sec.focus .shape { fill: var(--pc); }
   svg.map.focus-plant .sec.focus .pot { stroke: color-mix(in srgb, var(--pc) 70%, #000); }
   svg.map.focus-plant .sec.lane.focus .shape { stroke: color-mix(in srgb, var(--pc) 70%, #000); }
@@ -289,7 +312,7 @@
   .sec.plants .tap { fill: transparent; }
   /* pöytä sections and side strips */
   .sec.table .shape { stroke-width: 1; }
-  .sec.table:not(.empty) .shape { fill: var(--table-filled); }
+  .sec.table:not(.empty) .shape { fill: var(--table-filled); stroke: var(--table-stroke); stroke-width: 2; stroke-dasharray: none; }
   .sec.table.side .shape { stroke-width: 1.2; }
   .side-hit { fill: transparent; }
   .sec.table.side.empty .shape { fill: var(--table); stroke-dasharray: none; }
@@ -591,7 +614,7 @@
   }
   @media (min-width: 701px) and (max-width: 899px) {
     /* iPad upright: the bar, the Näytä buttons and the whole map card fit on one screen */
-    body > main > .map-wrap { height: calc(100vh - 206px); height: calc(100svh - 206px); min-height: 420px; }
+    body > main > .map-wrap { height: calc(100vh - 110px); height: calc(100svh - 110px); min-height: 420px; }
   }
   /* scrollbars always shown, in the page's own colours */
   body > main, .panel, .map-wrap { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
@@ -599,22 +622,24 @@
   body > main::-webkit-scrollbar-thumb, .panel::-webkit-scrollbar-thumb, .map-wrap::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   body > main::-webkit-scrollbar-track, .panel::-webkit-scrollbar-track, .map-wrap::-webkit-scrollbar-track { background: transparent; }
 </style>
+<button type="button" class="peek-tab" id="panel-peek" aria-label="Näytä paneeli">Tehtävä ›</button>
 </head>
 <body>
 <header>
   <div class="bar-left">
   <a class="bar-logo" href="index.html"><img src="logo.png" alt="Alapihan Puutarha" width="720" height="390"></a>
   <a class="back" id="back" href="index.html">← Takaisin pihalle</a>
-  <button type="button" class="panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="true" aria-label="Piilota sivupaneeli">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
-    <span>Paneeli</span>
-  </button>
   </div>
   <div class="head-text">
     <h1 id="page-title">Kasvikartta navigaattori</h1>
     <div class="status" id="status" data-state="shared"></div>
   </div>
-  <div class="bar-right"><a class="back" href="tehtavat.html">Tehtävät</a></div>
+  <div class="bar-right">
+  <button type="button" class="panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="true" aria-label="Piilota sivupaneeli">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+    <span>Paneeli</span>
+  </button>
+  <a class="back" href="tehtavat.html">Tehtävät</a></div>
 </header>
 <a class="edge-arrow" id="edge-next" href="#" aria-hidden="true" tabindex="-1">→</a>
 
@@ -654,7 +679,7 @@
   <aside class="panel" id="panel">
     <div class="card" id="detail" aria-live="polite"></div>
     <div class="amp-bar" id="amp-bar" role="region" aria-label="Valitut kohdat" hidden>
-      <div class="amp-info"><b id="amp-count"></b><span>Napauta muita kohtia tai liu'uta sormella niiden yli (hiirellä oikea painike pohjassa).</span></div>
+      <div class="amp-info"><b id="amp-count"></b><span>Napauta muita kohtia tai liu'uta sormella niiden yli (hiirellä vasen painike pohjassa).</span></div>
       <div class="amp-btns">
         <button type="button" class="primary" id="amp-mark">Merkitse kasvi</button>
         <button type="button" id="amp-row">Koko rivi</button>
@@ -837,10 +862,10 @@ function genExtras() {
 
 /* The three tabs above the map: each shows one kind of section. */
 const TABS = [
-  { kind: "all",    label: "Kaikki",      hint: "Napauta pöydän osaa, kukkakourua tai amppelia valitaksesi sen, ja napauta tai liu'uta sormella muiden yli lisätäksesi niitä (hiirellä oikea painike pohjassa). Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla. Vierekkäiset saman kasvin kohdat valitaan yhdessä." },
-  { kind: "table",  label: "Pöydät",      hint: "Napauta pöydän osaa tai sivukaistaa ja sitten muita – tai liu'uta sormella niiden yli (hiirellä oikea painike pohjassa). Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla. Koko rivi valitsee koko pöydän." },
-  { kind: "lane",   label: "Kukkakourut", hint: "Napauta kukkakourua (kapeat viivat pöydillä) ja sitten muita – tai liu'uta sormella niiden yli (hiirellä oikea painike pohjassa). Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla." },
-  { kind: "plants", label: "Amppelit",    hint: "Napauta amppelia ja sitten muita samaan ryhmään kuuluvia – tai liu'uta sormella amppeleiden yli (hiirellä oikea painike pohjassa). Sivua voi vierittää kartan ulkopuolelta. Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla. Vierekkäiset saman kasvin amppelit valitaan yhdessä." },
+  { kind: "all",    label: "Kaikki",      hint: "Napauta pöydän osaa, kukkakourua tai amppelia valitaksesi sen, ja napauta tai liu'uta sormella muiden yli lisätäksesi niitä (hiirellä vasen painike pohjassa). Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla. Vierekkäiset saman kasvin kohdat valitaan yhdessä." },
+  { kind: "table",  label: "Pöydät",      hint: "Napauta pöydän osaa tai sivukaistaa ja sitten muita – tai liu'uta sormella niiden yli (hiirellä vasen painike pohjassa). Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla. Koko rivi valitsee koko pöydän." },
+  { kind: "lane",   label: "Kukkakourut", hint: "Napauta kukkakourua (kapeat viivat pöydillä) ja sitten muita – tai liu'uta sormella niiden yli (hiirellä vasen painike pohjassa). Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla." },
+  { kind: "plants", label: "Amppelit",    hint: "Napauta amppelia ja sitten muita samaan ryhmään kuuluvia – tai liu'uta sormella amppeleiden yli (hiirellä vasen painike pohjassa). Sivua voi vierittää kartan ulkopuolelta. Paina sitten Merkitse kasvi: sama kasvi tallentuu kaikkiin kerralla. Vierekkäiset saman kasvin amppelit valitaan yhdessä." },
 ];
 
 /* Geometry, traced from the hand sketch (units are SVG viewBox units). */
@@ -1431,20 +1456,34 @@ function endPaint() {
   setTimeout(() => { skipClick = false; }, 400);
 }
 
-// mouse: right button
+// mouse: hold the left button down and drag over spots (a plain click still picks one spot)
+let mousePick = null;
 svg.addEventListener("pointerdown", e => {
-  if (!canWrite || e.pointerType !== "mouse" || e.button !== 2) return;
-  const id = spotAt(e.clientX, e.clientY);
-  if (id) { e.preventDefault(); startPaint(id, e.clientX, e.clientY); }
+  if (!canWrite || e.pointerType !== "mouse" || e.button !== 0) return;
+  mousePick = { start: spotAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY };
+  e.preventDefault();   // no text selection while dragging
 });
+// Safari on a Mac: no picture-drag or text selection starting from the map
+svg.addEventListener("dragstart", e => e.preventDefault());
+svg.addEventListener("selectstart", e => { if (canWrite) e.preventDefault(); });
+svg.addEventListener("mousedown", e => { if (canWrite && e.button === 0) e.preventDefault(); });
 svg.addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse" || !paint) return;
+  if (e.pointerType !== "mouse") return;
+  if (mousePick && !paint) {
+    if (!(e.buttons & 1)) { mousePick = null; return; }
+    if (Math.hypot(e.clientX - mousePick.x, e.clientY - mousePick.y) < 6) return;   // still a click
+    const id = mousePick.start || spotAt(e.clientX, e.clientY);
+    if (!id) return;
+    startPaint(id, mousePick.x, mousePick.y);
+    paint.last = [mousePick.x, mousePick.y];
+  }
+  if (!paint) return;
   const last = paint.last || [e.clientX, e.clientY];
   paintAlong(last[0], last[1], e.clientX, e.clientY);
   paintRect(e.clientX, e.clientY);
   paint.last = [e.clientX, e.clientY];
 });
-window.addEventListener("pointerup", e => { if (e.pointerType === "mouse") endPaint(); });
+window.addEventListener("pointerup", e => { if (e.pointerType === "mouse") { mousePick = null; endPaint(); } });
 
 /* ---------------- zoom ----------------
    Two fingers pinch to zoom and move the map (one finger still chooses spots).
@@ -1973,6 +2012,19 @@ function applyFocus() {
   for (const s of sections) nodes[s.id]?.g.classList.toggle("focus", !!focusPlant && s.species.trim().toLowerCase() === focusPlant);
 }
 
+// a tap on an empty part of the map card clears the picked plant colour and the chosen spots
+function clearPicks() {
+  if (focusPlant) setFocusPlant(null);
+  // while building a task the chosen spots belong to the task: a click away only hides the panel
+  if (ampSel.length && !taskDraft) setAmpSel([]);
+}
+// a click anywhere that isn't a spot or a control clears the picked plant colour and the chosen spots
+document.addEventListener("click", e => {
+  if (skipClick || !(e.target instanceof Element)) return;
+  if (e.target.closest(".sec, button, a, input, textarea, select, label, .amp-bar, .task-card, .pop-backdrop, .pin-gate, .tip, .info-pop, .zoom-ctl, .task-arrows, #detail")) return;
+  clearPicks();
+});
+
 /* ---------------- search ----------------
    Searching looks through all three tabs at once. */
 const search = document.getElementById("search");
@@ -2112,6 +2164,18 @@ function renderTaskCard(force) {
   if (force || card.dataset.state !== state) { card.dataset.state = state; card.innerHTML = ""; buildTaskCard(card, state); }
   updateTaskCard(card, state);
   applyTaskMarks();
+  updatePeek();
+}
+// the tab at the left edge while the panel steps aside during a task
+function updatePeek() {
+  const b = document.getElementById("panel-peek");
+  if (!b) return;
+  let t = "Tehtävä";
+  if (taskDraft) {
+    const n = taskDraft.pending ? taskDraft.pending.length : 0, k = ampSel.length;
+    t = n ? `Siirrä tänne ${k}/${n}` : k ? `Siirrä nämä (${k})` : "Tehtävä";
+  }
+  b.textContent = t + " ›";
 }
 function buildTaskCard(card, state) {
   if (state === "start") {
@@ -2297,15 +2361,45 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") setInfo(fals
 const PANEL_KEY = "alapiha-greenhouse-panel";
 const panelBtn = document.getElementById("panel-toggle");
 function setPanelOpen(open) {
+  document.body.classList.remove("panel-peek");
   document.body.classList.toggle("panel-closed", !open);
   panelBtn.setAttribute("aria-expanded", String(open));
   panelBtn.setAttribute("aria-label", open ? "Piilota sivupaneeli" : "Näytä sivupaneeli");
 }
-try { setPanelOpen(localStorage.getItem(PANEL_KEY) !== "closed"); } catch (e) { setPanelOpen(true); }
+// iPad upright: the panel is a sheet over the map, so it starts closed there
+const portraitMq = matchMedia("(min-width: 701px) and (max-width: 899px)");
+try { setPanelOpen(!portraitMq.matches && localStorage.getItem(PANEL_KEY) !== "closed"); } catch (e) { setPanelOpen(!portraitMq.matches); }
+// …except while a task is open, because its card lives in the panel
+if (portraitMq.matches && (taskDraft || new URLSearchParams(location.search).get("tehtava"))) setPanelOpen(true);
+portraitMq.addEventListener?.("change", () => {
+  let saved = "open"; try { saved = localStorage.getItem(PANEL_KEY) || "open"; } catch (e) { /* ignore */ }
+  setPanelOpen(!portraitMq.matches && saved !== "closed");
+});
 panelBtn.addEventListener("click", () => {
+  if (document.body.classList.contains("panel-peek")) { document.body.classList.remove("panel-peek"); return; }
   const open = document.body.classList.contains("panel-closed");
   setPanelOpen(open);
-  try { localStorage.setItem(PANEL_KEY, open ? "open" : "closed"); } catch (e) { /* ignore */ }
+  if (!portraitMq.matches) try { localStorage.setItem(PANEL_KEY, open ? "open" : "closed"); } catch (e) { /* ignore */ }
+});
+
+// iPad upright: the panel slides away to the left once it isn't needed – after choosing what to
+// show or a plant from the list, after a search (Enter), or when you tap the map. It stays
+// while a task is open, because the task card lives in it.
+const panelEl = document.querySelector("main > .panel");
+function slideAway() {
+  if (!portraitMq.matches || document.body.classList.contains("panel-closed")) return;
+  if (taskDraft || taskView) { document.body.classList.add("panel-peek"); updatePeek(); return; }
+  if (panelEl.classList.contains("sliding-out")) return;
+  panelEl.classList.add("sliding-out");
+  setTimeout(() => { panelEl.classList.remove("sliding-out"); setPanelOpen(false); }, 200);
+}
+panelEl.addEventListener("click", e => { if (e.target.closest("#tabs button, #counts button")) setTimeout(slideAway, 150); }, true);
+function unpeek() { document.body.classList.remove("panel-peek"); }
+document.getElementById("panel-peek").addEventListener("click", unpeek);
+panelEl.addEventListener("pointerdown", () => { if (document.body.classList.contains("panel-peek")) unpeek(); });   // capture: the list redraws on click
+document.getElementById("search").addEventListener("keydown", e => { if (e.key === "Enter") { e.target.blur(); slideAway(); } });
+document.addEventListener("pointerdown", e => {
+  if (e.target instanceof Element && !e.target.closest("main > .panel, #panel-toggle, .pop-backdrop, .amp-bar, .pin-gate, header")) slideAway();
 });
 
 /* ---------------- light / dark toggle ----------------
