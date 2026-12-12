@@ -207,16 +207,9 @@
   @media (min-width: 701px) {
     svg.map { width: 100% !important; --map-scale: 1 !important; }
   }
-  /* Ohjeet behind a round (i) button beside the dark-mode button */
+  /* Ohjeet: first card in the side panel */
   .map-head { position: relative; }
-  .info-btn { grid-area: info; width: 44px; height: 44px; padding: 0; border-radius: 50%; font: italic 700 1.25rem/1 Georgia, serif;
-    background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.16); }
-  .info-btn[aria-expanded="true"] { background: var(--pink); color: var(--pink-ink); border-color: var(--pink-strong); }
-  .info-pop { position: absolute; right: 0; top: 54px; z-index: 12; width: min(360px, calc(100vw - 48px));
-    background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
-    box-shadow: 0 12px 34px rgba(0,0,0,.22); text-align: left; }
-  .info-pop h2 { font-size: .8rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--heading); margin: 0 0 6px; }
-  .info-pop p { margin: 0; font-size: .92rem; }
+  .info-card p { margin: 0; font-size: .92rem; }
   #detail[hidden] { display: none; }
   /* tasks: card in the panel and marks on the map */
   .task-card h3.task-title { margin: 0 0 2px; font-size: 1.05rem; }
@@ -337,7 +330,7 @@
   /* switching between houses: arrows, dots, swipe */
   .map-head {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 10px;
-    grid-template-areas: "prev dots next info theme" "title title title title title"; row-gap: 6px; margin-bottom: 2px;
+    grid-template-areas: "prev dots next . theme" "title title title title title"; row-gap: 6px; margin-bottom: 2px;
   }
   .map-head .map-title { grid-area: title; margin: 4px 0 0; white-space: nowrap; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 400; }
   .house-nav { display: contents; }
@@ -647,8 +640,6 @@
         <div class="hn-dots" id="hn-dots"></div>
         <a class="hn-next" id="hn-next" href="#"><span class="hn-label"><small>Seuraava</small><span class="hn-name"></span></span><span class="hn-arrow" aria-hidden="true">→</span></a>
       </nav>
-      <button type="button" class="info-btn" id="info-btn" aria-expanded="false" aria-controls="info-pop" aria-label="Ohjeet" title="Ohjeet">i</button>
-      <div class="info-pop" id="info-pop" role="dialog" aria-label="Ohjeet" hidden><h2>Ohjeet</h2><p id="info-text"></p></div>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Vaihda tummaan tilaan">
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
@@ -672,6 +663,11 @@
   </section>
 
   <aside class="panel" id="panel">
+    <div class="card info-card" id="info-card">
+      <h2>Ohjeet</h2>
+      <p id="info-text"></p>
+    </div>
+
     <div class="card" id="detail" aria-live="polite"></div>
     <div class="amp-bar" id="amp-bar" role="region" aria-label="Valitut kohdat" hidden>
       <div class="amp-info"><b id="amp-count"></b><span>Napauta muita kohtia tai liu'uta sormella niiden yli (hiirellä vasen painike pohjassa).</span></div>
@@ -1788,7 +1784,7 @@ function renderDetail() {
   renderCounts();
   renderTaskCard();
   detail.innerHTML = "";
-  // the instructions live behind the (i) button; this card only shows what is chosen
+  // the instructions card at the top of the panel follows the chosen view; this card only shows what is chosen
   document.getElementById("info-text").textContent = TABS.find(t => t.kind === activeTab).hint;
   detail.hidden = !selectedId;
   if (!selectedId) return;
@@ -2016,7 +2012,7 @@ function clearPicks() {
 // a click anywhere that isn't a spot or a control clears the picked plant colour and the chosen spots
 document.addEventListener("click", e => {
   if (skipClick || !(e.target instanceof Element)) return;
-  if (e.target.closest(".sec, button, a, input, textarea, select, label, .amp-bar, .task-card, .pop-backdrop, .pin-gate, .tip, .info-pop, .zoom-ctl, .task-arrows, #detail")) return;
+  if (e.target.closest(".sec, button, a, input, textarea, select, label, .amp-bar, .task-card, .pop-backdrop, .pin-gate, .tip, .zoom-ctl, .task-arrows, #detail")) return;
   clearPicks();
 });
 
@@ -2343,13 +2339,6 @@ if (!taskDraft && new URLSearchParams(location.search).get("uusi")) { taskDraft 
 window.addEventListener("pingate-open", loadTaskView);
 setTimeout(loadTaskView, 0);
 window.addEventListener("storage", e => { if (e.key === TASK_KEY) { loadDraft(); renderTaskCard(true); } });
-
-/* ---------------- Ohjeet: (i) button ---------------- */
-const infoBtn = document.getElementById("info-btn"), infoPop = document.getElementById("info-pop");
-function setInfo(open) { infoPop.hidden = !open; infoBtn.setAttribute("aria-expanded", String(open)); }
-infoBtn.addEventListener("click", e => { e.stopPropagation(); setInfo(infoPop.hidden); });
-document.addEventListener("click", e => { if (!infoPop.hidden && !infoPop.contains(e.target)) setInfo(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") setInfo(false); });
 
 /* ---------------- side panel: show / hide ----------------
    Remembered in this browser. */
