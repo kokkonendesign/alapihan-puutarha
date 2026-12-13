@@ -284,6 +284,22 @@
   .floor { fill: var(--bg); opacity: .55; }
   .entrance-text { fill: var(--muted); font-size: 22px; font-weight: 600; text-anchor: middle; }
   .entrance-arrow { stroke: var(--muted); stroke-width: 3; fill: none; }
+  .roof-bar { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; opacity: .22; pointer-events: none; }
+  svg.map[data-tab="plants"] .roof-bar { opacity: .55; }
+  /* the amppeli grid (bars, pots, row numbers) only with Kaikki or Amppelit */
+  svg.map[data-tab="table"]:not(.searching) .roof-bar, svg.map[data-tab="lane"]:not(.searching) .roof-bar,
+  svg.map[data-tab="table"]:not(.searching) .amp-row, svg.map[data-tab="lane"]:not(.searching) .amp-row { display: none; }
+  .furniture { fill: var(--table-empty); stroke: var(--table-stroke); stroke-width: 1.5; }
+  .furniture-label { fill: var(--muted); font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .sec.lane.under .shape { opacity: .75; }
+  /* Taso 1 = kukkakourut above the tables, Taso 2 = the ones under them: one level shows at a time */
+  svg.map[data-level="1"] .sec.lane.under, svg.map[data-level="1"] .lane-num.under,
+  svg.map[data-level="2"] .sec.lane.upper, svg.map[data-level="2"] .lane-num.upper { display: none; }
+  .level-ctl { position: absolute; left: 16px; top: 112px; z-index: 6; display: flex; border-radius: 999px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(0,0,0,.15); background: var(--surface); }
+  .level-ctl[hidden] { display: none; }
+  .level-ctl button { border: 0; background: transparent; color: var(--ink); font-weight: 700; font-size: .85rem; padding: 9px 14px; cursor: pointer; }
+  .level-ctl button[aria-pressed="true"] { background: var(--pink-strong); color: #fff; }
   /* sections */
   .sec { cursor: pointer; outline: none; }
   .sec .shape { transition: fill .15s, stroke .15s; }
@@ -572,6 +588,20 @@
   .group-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 4px; }
   .group-title:first-of-type { margin-top: 0; }
 
+  .btn-3d { position: absolute; right: 16px; bottom: 14px; z-index: 6; height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 800; font-size: 1rem;
+    background: var(--pink-strong); color: #fff; border: 0; box-shadow: 0 3px 10px rgba(0,0,0,.18); cursor: pointer; }
+  .view3d { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; }
+  .view3d[hidden] { display: none; }
+  .v3-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; background: var(--topbar, #24442f); color: #fff; font-size: .9rem; }
+  .v3-head .v3-title { font-size: 1.1rem; margin-right: 8px; }
+  .v3-head label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .v3-head button { border-radius: 999px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: #fff; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+  .v3-head .v3-close { margin-left: auto; }
+  .v3-canvas { position: relative; flex: 1; min-height: 0; }
+  .v3-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .v3-status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  .v3-tip { position: absolute; max-width: 280px; background: var(--ink); color: var(--bg); font-size: .85rem; padding: 6px 10px; border-radius: 8px; pointer-events: none; }
+  .v3-hint { margin: 0; padding: 6px 16px 10px; font-size: .8rem; color: var(--muted); text-align: center; }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 10px; justify-content: center; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .sw { width: 18px; height: 12px; border-radius: 3px; border: 2px solid var(--table-stroke); background: var(--table); display: inline-block; }
@@ -658,11 +688,16 @@
     </div>
     <svg class="map" id="map" data-tab="all" viewBox="-24 -24 832 1210" role="group" aria-label="Kasvihuoneen pohjapiirros, sisäänkäynti alhaalla"></svg>
     <div class="tip" id="tip" role="presentation"></div>
+    <div class="level-ctl" id="level-ctl" role="group" aria-label="Kukkakourujen taso" hidden>
+      <button type="button" data-level="1" aria-pressed="true" title="Pöytien yläpuolella olevat kukkakourut">Taso 1</button>
+      <button type="button" data-level="2" aria-pressed="false" title="Pöytien alla olevat kukkakourut">Taso 2</button>
+    </div>
     <div class="zoom-ctl" role="group" aria-label="Suurenna karttaa">
       <button type="button" id="zoom-in" aria-label="Suurenna">+</button>
       <button type="button" id="zoom-out" aria-label="Pienennä">−</button>
       <button type="button" id="zoom-reset" aria-label="Näytä koko kasvihuone" title="Näytä koko kasvihuone" hidden>⤢</button>
     </div>
+    <button type="button" class="btn-3d" id="open-3d" title="Katso kasvihuonetta 3D:nä">3D</button>
     <div class="legend">
       <span><i class="sw"></i>Pöytä</span>
       <span><i class="sw l"></i>Kukkakouru (1–4)</span>
@@ -731,6 +766,26 @@
   </div>
 </div>
 
+<div class="view3d" id="view3d" hidden role="dialog" aria-label="Kasvihuone 3D:nä">
+  <div class="v3-head">
+    <strong class="v3-title">3D</strong>
+    <label><input type="checkbox" data-layer="roof" checked> Katto ja seinät</label>
+    <label><input type="checkbox" data-layer="amps" checked> Amppelit</label>
+    <label><input type="checkbox" data-layer="lanes" checked> Kukkakourut (ylä)</label>
+    <label><input type="checkbox" data-layer="under" checked> Kukkakourut (ala)</label>
+    <label><input type="checkbox" data-layer="tables" checked> Pöydät</label>
+    <button type="button" class="v3-home">Alkuun</button>
+    <button type="button" class="v3-close" aria-label="Sulje">✕</button>
+  </div>
+  <div class="v3-canvas"><div class="v3-status"></div><div class="v3-tip" hidden></div></div>
+  <p class="v3-hint">Vedä kääntääksesi, rullaa tai nipistä lähentääksesi, kaksi sormea / oikea painike siirtää. Vie hiiri kohdan päälle nähdäksesi sen nimen.</p>
+</div>
+<script type="module">
+  import { open3D, close3D } from "./greenhouse3d.js";
+  document.getElementById("open-3d").onclick = () => { document.querySelector("#view3d .v3-title").textContent = HOUSE_NAME + " 3D:nä"; open3D(); };
+  document.querySelector("#view3d .v3-close").onclick = close3D;
+  addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("view3d").hidden) close3D(); });
+</script>
 <script src="pin-gate.js"></script>
 <script>
 /* ------------------------------------------------------------------
@@ -742,7 +797,7 @@
    Kasvihuone 1 (talo=2) keeps the original codes (T4-S1…); the others get a prefix
    (K1-T4-S1…), so all four share one spreadsheet without mixing up. */
 const HOUSES = { "1": "K1-", "2": "", "3": "K3-", "4": "K4-", "5": "K5-" };
-const HOUSE_NAMES = { "1": "Tilaushuone A", "2": "Kasvihuone 1", "3": "Kasvihuone 2", "4": "Kasvihuone 3", "5": "Tilaushuone B" };
+const HOUSE_NAMES = { "1": "Tilaushuone A", "2": "Kasvihuone 3", "3": "Kasvihuone 2", "4": "Kasvihuone 1", "5": "Tilaushuone B" };
 const HOUSE_NO = (() => { try { const n = new URLSearchParams(location.search).get("talo"); return n in HOUSES ? n : "2"; } catch (e) { return "2"; } })();
 const HOUSE_PREFIX = HOUSES[HOUSE_NO];
 const HOUSE_NAME = HOUSE_NAMES[HOUSE_NO];
@@ -753,6 +808,7 @@ const IS_ORIGINAL = HOUSE_NO === "2";   // Kasvihuone 1 (talo=2): the hand-trace
    way as Kasvihuone 1 (156 × 385 there → 784 × 1110 here). Tables run front
    to back with walkways between them; a wide house also gets floor strips
    (Lattia) and outermost kukkakourut along its walls. */
+const range = (n, a, b) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
 const OUTER = { "1": [70, 336], "3": [120, 449], "4": [76, 260], "5": [42, 132] };
 function genLayout(no) {
   const [ow, oh] = OUTER[no];
@@ -773,9 +829,148 @@ function genLayout(no) {
     { id: "LO", title: "Lattia, oikea", place: "oikea reuna", dir: "v", floor: true, rect: [W - FLOOR_X - FLOOR_W, TOP, FLOOR_W, LEN] });
   return { W, H, TOP, LEN, floors, tables };
 }
-const LAYOUT = IS_ORIGINAL
-  ? { W: 784, H: 1110, TOP: 112, LEN: 800, floors: true }
-  : genLayout(HOUSE_NO);
+/* Houses drawn by hand from kata's photos and notes (winter 2026).
+   tables: same format as above; lines: 0 = no kukkakourut on that table.
+   extras: kukkakourut / hyllyt elsewhere (own geom), amps: amppeli rows,
+   furniture: outlines + names drawn under the map (not clickable). */
+const lane = (x, y, w, h) => ({ rect: [x, y, w, h], hit: w > h ? [x - 4, y - 6, w + 8, h + 12] : [x - 6, y - 4, w + 12, h + 8] });
+const row = (n, a, b, fixed, horiz) => range(n, a, b).map(v => horiz ? [v, fixed] : [fixed, v]);
+const CUSTOM_LAYOUTS = {
+  /* Kasvihuone 1 (talo=4): open frame, 3 long tables, 8 big amppelit hanging
+     from the roof down the middle, a 4-level shelf at the front. */
+  "4": (() => {
+    const W = 382, H = 750, TOP = 70, LEN = 540, tw = 70, gap = (W - 3 * (tw + 32)) / 4;
+    const tables = ["vasen seinä", "keskellä", "oikea seinä"].map((place, i) => ({
+      id: "T" + (i + 1), place, dir: "v", lines: 0,
+      rect: [Math.round(gap + 16 + i * (tw + 32 + gap)), TOP, tw, LEN] }));
+    const shelf = [14, 652, 112, 72];
+    const extras = [], geom = {};
+    for (let i = 0; i < 4; i++) {
+      const id = "HY-" + (i + 1);
+      extras.push({ id, kind: "lane", group: "Hylly edessä (4 tasoa)", name: `Hylly edessä, taso ${i + 1}/4${i === 0 ? " (ylin)" : i === 3 ? " (alin)" : ""}` });
+      geom[id] = lane(shelf[0] + 8, shelf[1] + 10 + i * 16, shelf[2] - 16, 9);
+    }
+    const cx = tables[1].rect[0] + tw / 2;
+    return { W, H, TOP, LEN, floors: false, tables, extras, geom,
+      door: [W / 2 + 10, W / 2 + 100],
+      furniture: [{ rect: shelf, label: "Hylly", at: [shelf[0] + shelf[2] / 2, shelf[1] - 8] }],
+      amps: [{ id: "H1", name: "Amppelit katosta, keskellä", pts: row(8, TOP + 30, TOP + LEN - 30, cx), r: 17, badge: [cx, TOP + LEN + 36] }] };
+  })(),
+  /* Kasvihuone 2 (talo=3): 4 long tables, the walking path down the middle
+     cuts the house in two. Lattiapöydät along the left, right and back walls.
+     Kukkakourut on the tables: 2 above (8 in all) + 1 below (4 in all); none
+     on the side walls. 5 kukkakourua left of the entrance, a 4-level cabinet
+     across from them, the herb cabinet front right. Amppelit: 8 bars across
+     the house + 14 hangers above the middle path. */
+  "3": (() => {
+    const W = 603, H = 1294, TOP = 96, LEN = 1010, FX = 6, FW = 38;
+    const tw = 56, walk = 38, path = 76;
+    const inner0 = FX + FW + 8, footprint = tw + 32;
+    const xs = [inner0 + 16, inner0 + 16 + footprint + walk];
+    xs.push(xs[1] + footprint + path, xs[1] + footprint + path + footprint + walk);
+    const places = ["vasen seinä", "keskikäytävän vasen puoli", "keskikäytävän oikea puoli", "oikea seinä"];
+    const tables = xs.map((x, i) => ({ id: "T" + (i + 1), place: places[i], dir: "v", lines: 2, rect: [Math.round(x), TOP, tw, LEN] }));
+    tables.push(
+      { id: "LV", title: "Lattia, vasen", place: "vasen seinä", dir: "v", floor: true, rect: [FX, TOP, FW, LEN] },
+      { id: "LO", title: "Lattia, oikea", place: "oikea seinä", dir: "v", floor: true, rect: [W - FX - FW, TOP, FW, LEN] },
+      { id: "LT", title: "Lattia, takaseinä", place: "takaseinä", dir: "h", floor: true, rect: [FX + FW + 30, 14, W - 2 * (FX + FW + 30), 34] });
+    const door = [W / 2 - 50, W / 2 + 50];
+    const extras = [], geom = {};
+    tables.filter(t => !t.floor).forEach(t => {
+      const id = t.id + "-A", [x, y, w, h] = t.rect;
+      extras.push({ id, kind: "lane", group: "Alakourut (pöytien alla)", name: `Alakouru, pöydän ${t.id} alla` });
+      geom[id] = { ...lane(x + w / 2 - 4.5, y + 10, 9, h - 20), under: true, num: [x + w / 2, y + h + 14], numText: "A" };
+    });
+    const fy = TOP + LEN + 22;                      // front zone
+    const kour = [16, fy, door[0] - 30, 5 * 16 + 8];
+    for (let i = 0; i < 5; i++) {
+      const id = "KE-" + (i + 1);
+      extras.push({ id, kind: "lane", group: "Kukkakourut sisäänkäynnin vasemmalla", name: `Kukkakouru ${i + 1}/5, sisäänkäynnin vasemmalla` });
+      geom[id] = lane(kour[0] + 8, kour[1] + 8 + i * 16, kour[2] - 16, 9);
+    }
+    const cab = [door[1] + 14, fy, 104, 4 * 16 + 8];
+    for (let i = 0; i < 4; i++) {
+      const id = "KA-" + (i + 1);
+      extras.push({ id, kind: "lane", group: "Kaappi (4 tasoa)", name: `Kaappi, taso ${i + 1}/4${i === 0 ? " (ylin)" : i === 3 ? " (alin)" : ""}` });
+      geom[id] = lane(cab[0] + 8, cab[1] + 8 + i * 16, cab[2] - 16, 9);
+    }
+    const herb = [cab[0] + cab[2] + 12, fy, W - 14 - (cab[0] + cab[2] + 12), 64];
+    extras.push({ id: "YK", kind: "lane", group: "Yrttikaappi", name: "Yrttikaappi, oikealla edessä" });
+    geom.YK = lane(herb[0] + 8, herb[1] + 26, herb[2] - 16, 12);
+    // amppelit: 14 hangers above the middle path, 8 bars across the house (one pot above each table)
+    const mid = W / 2;
+    const amps = [{ id: "H1", name: "Amppelit keskikäytävän yllä", pts: row(14, TOP + 24, TOP + LEN - 24, mid), r: 12, badge: [mid, TOP - 30] }];
+    range(8, TOP + 50, TOP + LEN - 50).forEach((y, i) => {
+      amps.push({ id: "P" + (i + 1), name: `Amppelitanko ${i + 1}/8 (poikittain)${i === 0 ? ", takana" : i === 7 ? ", edessä" : ""}`,
+        pts: tables.filter(t => !t.floor).map(t => [t.rect[0] + t.rect[2] / 2, y]), r: 11, badge: [W + 2, y] });
+    });
+    return { W, H, TOP, LEN, floors: false, tables, extras, geom, door, amps,
+      furniture: [
+        { rect: kour, label: "Kukkakourut", at: [kour[0] + kour[2] / 2, H - 6] },
+        { rect: cab, label: "Kaappi", at: [cab[0] + cab[2] / 2, H - 6] },
+        { rect: herb, label: "Yrttikaappi", at: [herb[0] + herb[2] / 2, herb[1] + herb[3] + 16] },
+      ] };
+  })(),
+};
+/* Kasvihuone 3 (talo=2, the big one): the codes stay as in the first hand
+   sketch (T3, T4, T6, T7, H3, H4, KE…) so saved plants keep their places.
+   3 big tables + a half-length table on the left at the back; 4 kukkakourut
+   above and 2 below each table; a long section along the back wall with 3
+   kukkakouru levels above it; 2 kukkakouru levels and one amppeli line along
+   both side walls; a roof grid of 8 × 8 bars with an amppeli at each crossing;
+   a 4-level kukkakouru shelf front left; the door in the middle of the front wall. */
+CUSTOM_LAYOUTS["2"] = (() => {
+  const W = 784, H = 1110, TOP = 112, LEN = 800;
+  const tables = [
+    { id: "T1", title: "Pitkä osa takana", place: "takaseinä", dir: "h", rect: [70, 3, 644, 62] },
+    // half-length table on the left at the back, built on top of the left floor table (LV)
+    { id: "T3", place: "vasen seinä, takaosa (puolikas, lattiapöydän LV päällä)", dir: "v", lines: 0, rect: [24, TOP, 80, 392] },
+    { id: "T4", place: "keskellä, käytävän vasemmalla puolella", dir: "v", lines: 4, rect: [195, TOP, 96, LEN] },
+    { id: "T6", place: "keskellä, käytävän oikealla puolella", dir: "v", lines: 4, rect: [382, TOP, 96, LEN] },
+    { id: "T7", place: "oikea seinä", dir: "v", lines: 4, rect: [569, TOP, 96, LEN] },
+    { id: "LV", title: "Lattia, vasen", place: "vasen reuna, T3:n edessä", dir: "v", floor: true, badgeY: TOP + 404 - 17, rect: [6, TOP + 404, 38, LEN - 404] },
+    { id: "LO", title: "Lattia, oikea", place: "oikea reuna", dir: "v", floor: true, rect: [740, TOP, 38, LEN] },
+  ];
+  const extras = [], geom = {};
+  const add = (id, group, name, g) => { extras.push({ id, kind: "lane", group, name }); geom[id] = g; };
+  // 2 kukkakourut under each table (the 4 above are the table's own lines 1–4)
+  tables.filter(t => t.dir === "v" && !t.floor && t.lines !== 0).forEach(t => {
+    const [x, y, w, h] = t.rect;
+    // under the table, shown with the Taso 2 switch (Taso 1 = the 4 above)
+    [w / 3, 2 * w / 3].forEach((dx, i) => {
+      add(`${t.id}-A${i + 1}`, "Alakourut (pöytien alla)", `Alakouru ${i + 1}/2, pöydän ${t.id} alla`,
+        { ...lane(x + dx - 4.5, y + 10, 9, h - 20), under: true, num: [x + dx, y + h + 14], numText: "A" + (i + 1) });
+    });
+  });
+  // back wall: 3 kukkakouru levels above the long section
+  for (let i = 0; i < 3; i++) add(`KT-${i + 1}`, "Kukkakourut takaseinällä (3 tasoa)", `Kukkakouru takaseinällä, taso ${i + 1}/3${i === 0 ? " (ylin)" : i === 2 ? " (alin)" : ""}`, lane(80, 14 + i * 16, 624, 8));
+  // side walls: 2 levels each
+  // side walls: 2 stacked kukkakourut the whole length (over LV/T3 and LO);
+  // both shown side by side along the wall (the one nearest the wall is the upper one)
+  [["KR-L", 5, 19, "vasen"], ["KR-R", W - 14, W - 28, "oikea"]].forEach(([id, x1, x2, side]) => {
+    add(id, "Kukkakourut seinillä (2 tasoa)", `Kukkakouru ${side} seinä, ylempi taso`, lane(x1, TOP, 9, LEN));
+    add(id + "2", "Kukkakourut seinillä (2 tasoa)", `Kukkakouru ${side} seinä, alempi taso`, lane(x2, TOP, 9, LEN));
+  });
+  // front left: 4-level shelf of kukkakourut with flowers
+  const shelf = [(W / 2 - 50) - 12 - 260, H - 6 - (4 * 16 + 10), 260, 4 * 16 + 10];   // against the front wall, just left of the door
+  add("KE", "Kukkakouruhylly vasemmalla edessä (4 tasoa)", "Kukkakouruhylly vasemmalla edessä, taso 1/4 (ylin)", lane(shelf[0] + 8, shelf[1] + 9, shelf[2] - 16, 9));
+  for (let i = 2; i <= 4; i++) add(`KE-${i}`, "Kukkakouruhylly vasemmalla edessä (4 tasoa)", `Kukkakouruhylly vasemmalla edessä, taso ${i}/4${i === 4 ? " (alin)" : ""}`, lane(shelf[0] + 8, shelf[1] + 9 + (i - 1) * 16, shelf[2] - 16, 9));
+  const amps = [
+    { id: "H3", name: "vasen seinä", pts: row(17, 130, 898, 30), r: 13, badge: [30, 932] },
+    { id: "H4", name: "oikea seinä", pts: row(17, 130, 898, 759), r: 13, badge: [759, 932] },
+  ];
+  // roof grid: 8 bars along the house (R1–R8, left to right), each hung with
+  // 17 small amppelit as close together as the wall lines; the 8 bars across
+  // meet them at every other amppeli
+  const GRID_X = range(8, 207, 653), GRID_Y = range(17, 130, 898);
+  GRID_X.forEach((x, i) => amps.push({ id: "R" + (i + 1), name: `kattoritilä, tanko ${i + 1}/8${i === 0 ? " (vasen)" : i === 7 ? " (oikea)" : ""}`,
+    pts: GRID_Y.map(y => [x, y]), r: 15, badge: [x, 940] }));
+  return { W, H, TOP, LEN, floors: false, tables, extras, geom, amps,
+    // the roof grid itself: 8 bars across (wall to wall) and 8 along the house
+    bars: [...GRID_Y.filter((_, i) => i % 2).map(y => [30, y, W - 25, y]), ...GRID_X.map(x => [x, TOP, x, TOP + LEN])],
+    furniture: [{ rect: shelf, label: "Kukkakouruhylly", at: [shelf[0] + shelf[2] / 2, shelf[1] - 12] }] };
+})();
+const LAYOUT = (CUSTOM_LAYOUTS[HOUSE_NO] || genLayout(HOUSE_NO));
 
 /* Long tables each carry 4 narrow planting lines drawn on top,
    numbered 1–4 from the left. The table and each line are labelled separately. */
@@ -796,8 +991,8 @@ const ORIGINAL_TABLES = [
   { id: "LV", title: "Lattia, vasen", place: "vasen reuna", dir: "v", floor: true, rect: [6, 112, 38, 800] },
   { id: "LO", title: "Lattia, oikea", place: "oikea reuna", dir: "v", floor: true, rect: [740, 112, 38, 800] },
 ];
-const TABLES = IS_ORIGINAL ? ORIGINAL_TABLES : LAYOUT.tables;
-const LINED_TABLES = TABLES.filter(t => t.dir === "v" && !t.floor);
+const TABLES = LAYOUT.tables || ORIGINAL_TABLES;
+const LINED_TABLES = TABLES.filter(t => t.dir === "v" && !t.floor && t.lines !== 0);
 // side strips only on the long tables (not on T1/T2 by the back wall)
 const SIDES = { v: [["L", "vasen sivu"], ["R", "oikea sivu"]], h: [] };
 function sectionWhere(t, n) {
@@ -843,9 +1038,13 @@ const DEFAULT_SECTIONS = [
     id: `${t.id}-${i + 1}`, kind: "lane", group: `Kukkakourut pöydällä ${t.id} (${t.place})`,
     name: `Kukkakouru ${i + 1}, pöytä ${t.id}`, species: "", note: "",
   }))),
-  ...(IS_ORIGINAL ? ORIGINAL_EXTRAS : genExtras()),
+  ...(LAYOUT.extras || !IS_ORIGINAL ? genExtras() : ORIGINAL_EXTRAS),
 ];
 function genExtras() {
+  if (LAYOUT.extras) return [
+    ...LAYOUT.extras.map(e => ({ species: "", note: "", ...e })),
+    ...LAYOUT.amps.map(a => ({ id: a.id, kind: "plants", group: "Amppelit", name: "Amppelit, " + a.name.replace(/^Amppelit\s*/, ""), species: "", note: "" })),
+  ];
   return [
     ...(LAYOUT.floors ? [
       { id: "KR-L", kind: "lane", group: "Kukkakourut reunimmaiset", name: "Kukkakouru reunimmainen, vasen", species: "", note: "" },
@@ -864,15 +1063,14 @@ const TABS = [
 ];
 
 /* Geometry, traced from the hand sketch (units are SVG viewBox units). */
-const range = (n, a, b) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
 const W = LAYOUT.W, H = LAYOUT.H;  // inner width/height of the greenhouse (784 × 1110 in Kasvihuone 1)
-const DOOR = [W / 2 - 50, W / 2 + 50];   // entrance gap in the front wall ([342, 442] in Kasvihuone 1)
+const DOOR = LAYOUT.door || [W / 2 - 50, W / 2 + 50];   // entrance gap in the front wall ([342, 442] in Kasvihuone 1)
 // extra floor added outside the original sketch on the left and right,
 // where the outermost kukkakourut (reunimmaiset) run along the walls
 const EDGE_LANE_X = 25, EDGE_LANE_W = 12;
 const FRAME_BADGE_Y = LAYOUT.TOP - 17;
 const SIDE_W = 14, SIDE_GAP = 2, PART_GAP = 4;
-const GEOM = IS_ORIGINAL ? {
+const GEOM = IS_ORIGINAL && !LAYOUT.amps ? {
   H1: { pts: range(5, 78, 230).map(x => [x, 52]),  r: 11, badge: [272, 52] },
   H2: { pts: range(5, 554, 706).map(x => [x, 52]), r: 11, badge: [512, 52] },
   H3: { pts: range(17, 130, 898).map(y => [114, y]), r: 13, badge: [114, 952] },
@@ -882,7 +1080,9 @@ const GEOM = IS_ORIGINAL ? {
   H7: { pts: range(17, 130, 898).map(y => [505, y]), r: 13, badge: [505, 952] },
 } : {};
 // other houses: one amppeli row above the middle of each long table
-if (!IS_ORIGINAL) LINED_TABLES.forEach((t, i) => {
+if (LAYOUT.amps) LAYOUT.amps.forEach(a => { GEOM[a.id] = { pts: a.pts, r: a.r, badge: a.badge }; });
+if (LAYOUT.geom) Object.assign(GEOM, LAYOUT.geom);
+if (!IS_ORIGINAL && !LAYOUT.amps) LINED_TABLES.forEach((t, i) => {
   const [x, y, w, h] = t.rect, cx = x + w / 2;
   const count = Math.max(3, Math.round((h - 32) / 48) + 1);
   GEOM["H" + (i + 1)] = { pts: range(count, y + 18, y + h - 14).map(py => [cx, py]), r: 13, badge: [cx, y + h + 40] };
@@ -927,7 +1127,7 @@ for (const t of TABLES.filter(t => t.dir === "h")) {
   GEOM[`${t.id}-1`] = { rect: [x + 10, cy - LINE_W / 2, w - 20, LINE_W], hit: [x + 6, cy - LINE_HIT_W / 2, w - 12, LINE_HIT_W] };
 }
 // kukkakouru along the front wall, left of the entrance (Kasvihuone 1 only)
-if (IS_ORIGINAL) GEOM.KE = { rect: [12, 1078, DOOR[0] - 10 - 12, EDGE_LANE_W], hit: [8, 1072, DOOR[0] - 6 - 8, EDGE_LANE_W + 12] };
+if (IS_ORIGINAL && !LAYOUT.extras) GEOM.KE = { rect: [12, 1078, DOOR[0] - 10 - 12, EDGE_LANE_W], hit: [8, 1072, DOOR[0] - 6 - 8, EDGE_LANE_W + 12] };
 // outermost kukkakourut along the left and right walls, same length as the long tables
 if (LAYOUT.floors) for (const [id, cx] of [["KR-L", EDGE_LANE_X], ["KR-R", W - EDGE_LANE_X]]) {
   GEOM[id] = {
@@ -1207,8 +1407,17 @@ function drawStatic() {
   el("rect", { x: 0, y: 0, width: W, height: H, class: "floor" }, svg);
   // walls with an entrance gap in the bottom wall
   el("path", { class: "wall", d: `M${DOOR[0]} ${H} H0 V0 H${W} V${H} H${DOOR[1]}` }, svg);
-  el("path", { class: "entrance-arrow", d: `M${W / 2} ${H + 45} V${H + 12} M${W / 2 - 11} ${H + 24} L${W / 2} ${H + 12} L${W / 2 + 11} ${H + 24}` }, svg);
-  el("text", { x: W / 2, y: H + 70, class: "entrance-text" }, svg).textContent = "Sisäänkäynti";
+  const dx = (DOOR[0] + DOOR[1]) / 2;
+  el("path", { class: "entrance-arrow", d: `M${dx} ${H + 45} V${H + 12} M${dx - 11} ${H + 24} L${dx} ${H + 12} L${dx + 11} ${H + 24}` }, svg);
+  el("text", { x: dx, y: H + 70, class: "entrance-text" }, svg).textContent = "Sisäänkäynti";
+  // roof bars that carry amppelit (drawn faintly under everything)
+  for (const [x1, y1, x2, y2] of LAYOUT.bars || []) el("line", { class: "roof-bar", x1, y1, x2, y2 }, svg);
+  // hyllyt and kaapit: an outline with a name (the levels inside are clickable kukkakourut)
+  for (const f of LAYOUT.furniture || []) {
+    const [x, y, w, h] = f.rect;
+    el("rect", { class: "furniture", x, y, width: w, height: h, rx: 5 }, svg);
+    el("text", { class: "furniture-label", x: f.at[0], y: f.at[1] }, svg).textContent = f.label;
+  }
 }
 
 const nodes = {}; // id -> { g, label }
@@ -1242,6 +1451,8 @@ function drawSection(s) {
     el("rect", { class: "lane-hit", x: hx, y: hy, width: hw, height: hh }, grp);
     const [x, y, w, h] = g.rect;
     el("rect", { class: "shape", x, y, width: w, height: h, rx: Math.min(w, h) / 2 }, grp);
+    if (g.under) grp.classList.add("under");
+    else if (g.num || g.level === 1) grp.classList.add("upper");   // the table's own kukkakourut (taso 1)
   } else {
     const [cx, cy] = g.pt;
     el("circle", { class: "tap", cx, cy, r: g.r + 4 }, grp);
@@ -1265,7 +1476,7 @@ function drawSections() {
     el("rect", { class: "frame-outline", x, y, width: w, height: h, rx: 4 }, frame);
     // long tables: badge above the back end; back-wall tables: badge at their outer end
     const outerLeft = x + w / 2 < W / 2;
-    drawBadge(frame, t.dir === "v" ? x + w / 2 : (outerLeft ? x - 18 : x + w + 18), t.dir === "v" ? FRAME_BADGE_Y : y + h / 2, t.id);
+    drawBadge(frame, t.dir === "v" ? x + w / 2 : (outerLeft ? x - 18 : x + w + 18), t.dir === "v" ? (t.badgeY ?? FRAME_BADGE_Y) : y + h / 2, t.id);
   }
 
   sections.filter(s => s.kind === "lane").forEach(drawSection);
@@ -1274,7 +1485,7 @@ function drawSections() {
   for (const s of sections.filter(x => x.kind === "lane")) {
     if (!GEOM[s.id].num) continue;
     const [nx, ny] = GEOM[s.id].num;
-    el("text", { class: "lane-num", x: nx, y: ny }, svg).textContent = s.id.split("-")[1];
+    el("text", { class: "lane-num" + (GEOM[s.id].under ? " under" : " upper"), x: nx, y: ny }, svg).textContent = GEOM[s.id].numText || s.id.split("-")[1];
   }
 
   // each amppeli row: its number (not clickable), then the pots
@@ -1520,11 +1731,47 @@ function zoomCenter(f) { const r = svg.getBoundingClientRect(); zoomAt(r.left + 
 document.getElementById("zoom-in").onclick = () => zoomCenter(1.5);
 document.getElementById("zoom-out").onclick = () => zoomCenter(1 / 1.5);
 document.getElementById("zoom-reset").onclick = () => { zoom.z = 1; applyZoom(); };
+/* Taso 1 / Taso 2: only in houses with kukkakourut under the tables */
+(() => {
+  const ctl = document.getElementById("level-ctl");
+  const has = Object.values(GEOM).some(g => g && g.under);
+  svg.dataset.level = "1";
+  if (!has) return;
+  ctl.hidden = false;
+  ctl.addEventListener("click", e => {
+    const b = e.target.closest("button[data-level]");
+    if (!b) return;
+    svg.dataset.level = b.dataset.level;
+    ctl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    // a spot on the hidden level can't stay chosen
+    if (ampSel.length) setAmpSel(ampSel.filter(id => !nodes[id] || getComputedStyle(nodes[id].g).display !== "none"));
+  });
+})();
 svg.addEventListener("wheel", e => {            // trackpad pinch (and ctrl + wheel)
   if (!e.ctrlKey) return;
   e.preventDefault();
   zoomAt(e.clientX, e.clientY, zoom.z * Math.exp(-e.deltaY / 100));
 }, { passive: false });
+/* Zoomed in with a mouse: hovering near an edge of the map slides the view
+   that way (faster the closer to the edge); the middle stays still for clicking. */
+const hoverPan = { dx: 0, dy: 0, raf: 0 };
+const EDGE = .18, PAN_SPEED = 14;   // edge band (share of the map), map units per frame at the very edge
+function hoverPanStep() {
+  hoverPan.raf = 0;
+  if (zoom.z <= 1.001 || (!hoverPan.dx && !hoverPan.dy)) return;
+  zoom.cx += hoverPan.dx * PAN_SPEED / zoom.z;
+  zoom.cy += hoverPan.dy * PAN_SPEED / zoom.z;
+  applyZoom();
+  hoverPan.raf = requestAnimationFrame(hoverPanStep);
+}
+svg.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || e.buttons || paint || zoom.z <= 1.001) { hoverPan.dx = hoverPan.dy = 0; return; }
+  const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  const push = f => f < EDGE ? -(EDGE - f) / EDGE : f > 1 - EDGE ? (f - (1 - EDGE)) / EDGE : 0;
+  hoverPan.dx = push(fx); hoverPan.dy = push(fy);
+  if ((hoverPan.dx || hoverPan.dy) && !hoverPan.raf) hoverPan.raf = requestAnimationFrame(hoverPanStep);
+});
+svg.addEventListener("pointerleave", () => { hoverPan.dx = hoverPan.dy = 0; });
 const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
 const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
 svg.addEventListener("touchstart", e => {
