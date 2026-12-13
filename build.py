@@ -7,6 +7,7 @@ This wraps each into a complete page under docs/, which GitHub Pages serves:
     kasvihuone.html  -> docs/kasvihuone.html   (greenhouse plant map, ?talo=1..5)
     tehtavat.html    -> docs/tehtavat.html     (move tasks and the ledger of done ones)
     pin-gate.js      -> docs/pin-gate.js       (name + family PIN screen, shared by both pages)
+    greenhouse3d.js  -> docs/greenhouse3d.js   (the 3D view on the greenhouse page)
 
     python3 build.py
 """
@@ -36,7 +37,7 @@ for src_name, out_name in PAGES.items():
     print(f"Wrote {out.relative_to(root)} ({len(page):,} bytes)")
 
 # shared scripts are copied as they are
-for name in ["pin-gate.js"]:
+for name in ["pin-gate.js", "greenhouse3d.js"]:
     (root / "docs" / name).write_text((root / name).read_text(encoding="utf-8"), encoding="utf-8")
     print(f"Copied docs/{name}")
 

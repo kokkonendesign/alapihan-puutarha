@@ -436,7 +436,7 @@
         </div>
       </div>
     </div>
-    <svg class="yard" id="yard" viewBox="-120 425 900 985" role="group" aria-label="Alapihan Puutarhan piha: kaksi tilaushuonetta, kolme kasvihuonetta, ulkopöydät ja lampi"></svg>
+    <svg class="yard" id="yard" viewBox="-120 380 900 1030" role="group" aria-label="Alapihan Puutarhan piha: kaksi tilaushuonetta, neljä kasvihuonetta, ulkopöydät ja lampi"></svg>
     <div class="tip" id="tip" role="presentation"></div>
   </section>
 
@@ -524,10 +524,14 @@ const WORLD = {
 /* buildings and tables, already in the turned (local) frame: x, y, width, height */
 /* no = the plant map's number (kasvihuone.html?talo=no); kind + label = the name shown */
 const HOUSES = [
-  { no: "1", kind: "Tilaushuone", label: "A", rect: [27, 532, 70, 336], labelAt: .3 },   // name card higher, clear of Tilaushuone B's
-  { no: "5", kind: "Tilaushuone", label: "B", rect: [-57, 670, 42, 132] },   // the little greenhouse on the far left
+  // Tilaushuoneet sized like their maps (A ≈ 3.2 × 17 m, B ≈ 3.0 × 20 m: B longer and a bit narrower);
+  // their name cards are set at different heights so they don't overlap
+  { no: "1", kind: "Tilaushuone", label: "A", rect: [32, 547, 60, 321], labelAt: .62 },
+  { no: "5", kind: "Tilaushuone", label: "B", rect: [-40, 495, 56, 373], labelAt: .25 },   // left of A, doors in line (kata's photo)
   { no: "2", kind: "Kasvihuone", label: "3", rect: [170, 490, 156, 385] },
-  { no: "3", kind: "Kasvihuone", label: "2", rect: [421, 543, 120, 449], noArrow: true },   // table 5 sits right at its door
+  // the bare arched frame lying sideways right behind Kasvihuone 3, as long as 3 is wide (kata's photos)
+  { no: "6", kind: "Kasvihuone", label: "4", rect: [170, 430, 156, 44], sideways: true },
+  { no: "3", kind: "Kasvihuone", label: "2", rect: [417, 607, 129, 385] },   // as long as 3, about 2 m narrower (kata)   // table 5 sits right at its door
   { no: "4", kind: "Kasvihuone", label: "1", rect: [615, 691, 76, 260] },
 ];
 const houseName = hs => hs.kind + " " + hs.label;
@@ -562,7 +566,7 @@ const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwWY8sem3miGc5jaAXFI
 const SHEETS_POLL_MS = 15000;
 const LOCAL_KEY = "alapiha-piha-v1";
 const PIN_KEY = "alapiha-greenhouse-pin";
-const HOUSE_PREFIX = { "1": "K1-", "2": "", "3": "K3-", "4": "K4-", "5": "K5-" };
+const HOUSE_PREFIX = { "1": "K1-", "2": "", "3": "K3-", "4": "K4-", "5": "K5-", "6": "K6-" };
 
 const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("yard");
@@ -668,6 +672,7 @@ function drawHouse(hs) {
   const g = el("g", { class: "gh", tabindex: 0, role: "link", "data-no": hs.no, "aria-label": houseName(hs) }, svg);
   el("rect", { class: "shadow", x: x + 9, y: y + 9, width: w, height: h, rx: w * .2 }, g);
   const lift = el("g", { class: "lift" }, g);
+  if (hs.sideways) return drawSideways(hs, g, lift);
   el("rect", { class: "body", x, y, width: w, height: h, rx: w * .2 }, lift);
   // a hint of the plants growing inside, seen through the glass
   const rows = Math.max(2, Math.round(w / 34));
@@ -695,6 +700,28 @@ function drawHouse(hs) {
   // entrance arrow below the door
   if (!hs.noArrow) el("path", { class: "arrow", d: `M${x + w / 2},${y + h + 36} v-20 m-7,7 l7,-7 l7,7` }, g);
 
+  const go = () => { if (!editing) location.href = "kasvihuone.html?talo=" + hs.no; };
+  g.addEventListener("click", go);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  g.addEventListener("pointermove", e => { if (!editing) showTip(e, houseName(hs), "Napauta, niin pääset sisälle"); });
+  g.addEventListener("pointerleave", hideTip);
+  nodes["house" + hs.no] = { g, count };
+}
+/* a house lying sideways (long side left to right): bare hoops across it,
+   no door arrow, the name card on top */
+function drawSideways(hs, g, lift) {
+  const [x, y, w, h] = hs.rect;
+  g.querySelector(".shadow").setAttribute("rx", h * .3);
+  el("rect", { class: "body", x, y, width: w, height: h, rx: h * .3 }, lift);
+  for (let xx = x + 14; xx < x + w - 8; xx += 14) el("line", { class: "rib", x1: xx, x2: xx, y1: y + 4, y2: y + h - 4 }, lift);
+  el("line", { class: "ridge", x1: x + 8, x2: x + w - 8, y1: y + h / 2, y2: y + h / 2 }, lift);
+  const lab = el("g", { class: "label" }, lift);
+  const cx = x + w / 2, cy = y + h / 2, cw = 100;
+  el("rect", { x: cx - cw / 2, y: cy - 34, width: cw, height: 68, rx: 14 }, lab);
+  el("text", { class: "small", x: cx, y: cy - 16 }, lab).textContent = hs.kind;
+  el("text", { class: "big", x: cx, y: cy + 12 }, lab).textContent = hs.label;
+  const count = el("text", { class: "count", x: cx, y: cy + 27 }, lab);
+  el("text", { class: "enter-text", x: cx, y: cy + 27 }, lab).textContent = "Astu sisään →";
   const go = () => { if (!editing) location.href = "kasvihuone.html?talo=" + hs.no; };
   g.addEventListener("click", go);
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
