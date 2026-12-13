@@ -805,6 +805,23 @@
   addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("view3d").hidden) close3D(); });
 </script>
 <script src="pin-gate.js"></script>
+<script src="tour.js"></script>
+<script>
+Tour.setup({
+  key: "alapiha-tour-talo-v1",
+  steps: [
+    { sel: "#map", title: "Kasvihuoneen kartta", text: "Tämä on kasvihuone ylhäältä katsottuna. Sisäänkäynti on alhaalla, kuten kävelisit ovesta sisään." },
+    { sel: "#tabs", title: "Mitä kartalla näkyy", text: "Valitse tästä, näytetäänkö kaikki, vain pöydät, kukkakourut vai amppelit." },
+    { sel: "#map", title: "Valitse paikka", text: "Napauta pöytää tai hyllyä. Voit myös vetää sormella tai hiirellä useamman paikan yli kerralla." },
+    { title: "Merkitse kasvi", text: "Kun paikka on valittu, alas ilmestyy Merkitse kasvi -nappi. Sillä kirjataan, mikä kasvi paikassa on." },
+    { sel: "#search", title: "Etsi kasvia", text: "Kirjoita kasvin nimi, niin kartalla korostuvat paikat, joissa sitä on." },
+    { sel: "#house-nav", title: "Vaihda kasvihuonetta", text: "Nuolilla siirryt suoraan seuraavaan tai edelliseen kasvihuoneeseen." },
+    { sel: "#open-3d", title: "3D-näkymä", text: "Tästä näet kasvihuoneen kolmiulotteisena. Voit kääntää ja zoomata sitä." },
+    { sel: "#back", title: "Takaisin pihalle", text: "Tästä pääset takaisin koko pihan karttaan." },
+    { sel: ".tour-help", title: "Ohje aina saatavilla", text: "Voit katsoa tämän kierroksen uudelleen painamalla ?-nappia." }
+  ]
+});
+</script>
 <script>
 /* ------------------------------------------------------------------
    Sections of the greenhouse. Edit the "species" and "note" values

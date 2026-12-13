@@ -499,6 +499,21 @@
 </div>
 
 <script src="pin-gate.js"></script>
+<script src="tour.js"></script>
+<script>
+Tour.setup({
+  key: "alapiha-tour-piha-v1",
+  steps: [
+    { title: "Tervetuloa Alapihan Puutarhaan!", text: "Tämä lyhyt kierros näyttää, miten sivua käytetään. Voit siirtyä nuolinäppäimillä tai napeilla, ja ohittaa kierroksen milloin tahansa." },
+    { sel: "#yard", title: "Pihan kartta", text: "Tässä on koko piha ylhäältä katsottuna. Napauta kasvihuonetta tai tilaushuonetta, niin pääset sen omaan karttaan." },
+    { sel: "#quick", title: "Kasvihuoneet listana", text: "Saman löydät myös tästä listasta. Numero kertoo, montako kasvimerkintää talossa on." },
+    { sel: "#chips", title: "Ulkopöydät", text: "Ulkona olevat pöydät ovat tässä. Napauta pöytää nähdäksesi sen kasvit." },
+    { sel: "#edit-toggle", title: "Siirrä ulkopöytiä", text: "Jos pöytiä siirretään pihalla, voit siirtää ne kartallakin tästä napista." },
+    { sel: 'header a[href="tehtavat.html"]', title: "Tehtävät", text: "Tehtävälistassa näet, mitä pitää kastella, siirtää tai hoitaa." },
+    { sel: ".tour-help", title: "Ohje aina saatavilla", text: "Voit katsoa tämän kierroksen uudelleen milloin tahansa painamalla ?-nappia." }
+  ]
+});
+</script>
 <script>
 /* ============================================================
    Alapihan Puutarha – front page: the yard seen from above.
