@@ -10,3 +10,8 @@ reference/
 *.png
 !logo.png
 !docs/logo.png
+
+# private greenhouse photos/videos (never commit)
+Alapihan Puutarha material/
+*.MOV
+*.mov
