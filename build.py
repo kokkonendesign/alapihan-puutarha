@@ -37,7 +37,7 @@ for src_name, out_name in PAGES.items():
     print(f"Wrote {out.relative_to(root)} ({len(page):,} bytes)")
 
 # shared scripts are copied as they are
-for name in ["pin-gate.js", "greenhouse3d.js"]:
+for name in ["pin-gate.js", "greenhouse3d.js", "tour.js"]:
     (root / "docs" / name).write_text((root / name).read_text(encoding="utf-8"), encoding="utf-8")
     print(f"Copied docs/{name}")
 

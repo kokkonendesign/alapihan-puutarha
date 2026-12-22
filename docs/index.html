@@ -223,6 +223,15 @@
   .pop input[type=password] { font: inherit; font-size: 1.1rem; padding: 12px 14px; width: 100%; box-sizing: border-box; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
   .pop-hint { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
   .pop-err { margin: 8px 0 0; font-size: .9rem; font-weight: 600; color: var(--select); }
+  /* one box per plant: the plant, and its amount under it */
+  .plant-box { border: 1px solid var(--line); border-radius: 12px; padding: 2px 12px 12px; margin-top: 10px; }
+  .plant-box.only { border: 0; padding: 0; margin-top: 0; }
+  .plant-qty { display: flex; align-items: center; gap: 8px; }
+  .plant-qty input[type=text] { width: 84px; text-align: center; }
+  .plant-qty button { width: 46px; height: 46px; padding: 0; flex: none; font-size: 1.3rem; line-height: 1; }
+  .plant-qty .plant-del { width: auto; margin-left: auto; padding: 0 14px; font-size: .95rem; }
+  .plant-box.only .plant-del { display: none; }
+  .plant-add { width: 100%; margin-top: 12px; border-style: dashed; }
   .pop button:disabled { opacity: .6; cursor: progress; }
   .pop-readonly { display: none; }
   .pop.readonly .pop-readonly, .pop-backdrop.readonly .pop-readonly { display: block; }
@@ -363,6 +372,7 @@
   .quick .qcount { font-size: .78rem; color: var(--muted); }
   .quick-minor .qcount { font-size: .72rem; }
   .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .excel { width: 100%; margin-top: 12px; }
   .chips button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; min-width: 0; text-align: left; }
   .chips button b { font-size: .95rem; }
   .chips button span { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -456,6 +466,7 @@
     <div class="card">
       <h2>Ulkopöydät</h2>
       <div class="chips" id="chips"></div>
+      <button type="button" id="excel" class="primary excel" title="Lataa kaikkien huoneiden ja ulkopöytien kasvit Excel-tiedostona">Lataa Excel</button>
     </div>
   </aside>
 </main>
@@ -483,8 +494,8 @@
       <button type="button" class="pop-x" id="pop-close" aria-label="Sulje">×</button>
     </div>
     <form id="pop-form" autocomplete="off">
-      <label for="pop-species">Kasvi</label>
-      <input type="text" id="pop-species" placeholder="Kirjoita kasvi, esim. orvokki" enterkeyhint="done">
+      <div id="pop-plants"></div>
+      <button type="button" id="pop-add" class="plant-add">+ Lisää toinen kasvi</button>
       <label for="pop-note">Muistiinpanot (vapaaehtoinen)</label>
       <textarea id="pop-note" rows="2" placeholder="Lajike, istutuspäivä, kastelu…"></textarea>
       <p class="pop-err" id="pop-err" role="alert" hidden></p>
@@ -499,6 +510,21 @@
 </div>
 
 <script src="pin-gate.js"></script>
+<script src="tour.js"></script>
+<script>
+Tour.setup({
+  key: "alapiha-tour-piha-v1",
+  steps: [
+    { title: "Tervetuloa Alapihan Puutarhaan!", text: "Tämä lyhyt kierros näyttää, miten sivua käytetään. Voit siirtyä nuolinäppäimillä tai napeilla, ja ohittaa kierroksen milloin tahansa." },
+    { sel: "#yard", title: "Pihan kartta", text: "Tässä on koko piha ylhäältä katsottuna. Napauta kasvihuonetta tai tilaushuonetta, niin pääset sen omaan karttaan." },
+    { sel: "#quick", title: "Kasvihuoneet listana", text: "Saman löydät myös tästä listasta. Numero kertoo, montako kasvimerkintää talossa on." },
+    { sel: "#chips", title: "Ulkopöydät", text: "Ulkona olevat pöydät ovat tässä. Napauta pöytää nähdäksesi sen kasvit." },
+    { sel: "#edit-toggle", title: "Siirrä ulkopöytiä", text: "Jos pöytiä siirretään pihalla, voit siirtää ne kartallakin tästä napista." },
+    { sel: 'header a[href="tehtavat.html"]', title: "Tehtävät", text: "Tehtävälistassa näet, mitä pitää kastella, siirtää tai hoitaa." },
+    { sel: ".tour-help", title: "Ohje aina saatavilla", text: "Voit katsoa tämän kierroksen uudelleen milloin tahansa painamalla ?-nappia." }
+  ]
+});
+</script>
 <script>
 /* ============================================================
    Alapihan Puutarha – front page: the yard seen from above.
@@ -603,6 +629,19 @@ let labels = {};            // id → { species, note } for every row in the she
 let mode = "local";
 const tableId = no => "P" + no;
 const tableName = no => "Ulkopöytä " + no;
+
+/* An outdoor table can hold several plants, each with an amount. They share the
+   table's one "Kasvi" cell in the sheet, written so that it reads well there too:
+   "Basilika × 12; Korianteri × 5". An older entry without an amount is one plant. */
+const PLANTS_MAX = 200;    // the sheet script cuts a longer text
+function parsePlants(text) {
+  return String(text || "").split(";").map(p => p.trim()).filter(Boolean).map(p => {
+    const m = p.match(/^(.+?)\s*×\s*(\d+)$/);
+    return m ? { name: m[1], qty: m[2] } : { name: p, qty: "" };
+  });
+}
+const plantText = p => p.name + (p.qty ? " × " + p.qty : "");
+const joinPlants = list => list.map(plantText).join("; ");
 
 // how many different plants are marked in a house (petunia in 37 spots counts once)
 function speciesCount(houseNo) {
@@ -868,8 +907,10 @@ function refresh() {
     btn.type = "button"; btn.dataset.no = t.no;
     btn.classList.toggle("filled", !!d.species);
     const b = document.createElement("b"); b.textContent = t.no;
-    const sp = document.createElement("span"); sp.textContent = d.species || "tyhjä";
-    btn.append(b, sp);
+    const plants = parsePlants(d.species);
+    const lines = !plants.length ? ["tyhjä"] : plants.length <= 3 ? plants.map(plantText)
+      : [...plants.slice(0, 2).map(plantText), `+ ${plants.length - 2} muuta`];
+    btn.append(b, ...lines.map(text => { const sp = document.createElement("span"); sp.textContent = text; return sp; }));
     btn.setAttribute("aria-label", tableName(t.no) + ": " + (d.species || "ei merkitty"));
     btn.onclick = () => editing ? selectTable(t.no) : openPopup(t.no);
     chips.appendChild(btn);
@@ -983,10 +1024,109 @@ async function sendRow(id, name, species, note, pin) {
 }
 const save = (no, species, note, pin) => postRow(tableId(no), tableName(no) + " (piha)", species, note, pin);
 
+/* ---------------- "Lataa Excel": everything in one .xlsx file ----------------
+   One tab per greenhouse with its plants by place, and one tab for the outdoor tables. */
+const fmtDate = ms => {
+  if (!ms) return "";
+  const d = new Date(ms), p2 = n => String(n).padStart(2, "0");
+  return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)}`;
+};
+let xlsxLoading = null;
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  xlsxLoading = xlsxLoading || new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload = () => resolve(window.XLSX);
+    sc.onerror = () => { xlsxLoading = null; reject(new Error("load failed")); };
+    document.head.appendChild(sc);
+  });
+  return xlsxLoading;
+}
+/* The names of the spots ("Pöytä T4 · osa 1/6") are worked out by the layout code
+   in kasvihuone.html. That part (between its EXCEL-LAYOUT marks) is read and run
+   here for each house, so the names always match the greenhouse maps. */
+async function loadSpots() {
+  const res = await fetch("kasvihuone.html");
+  if (!res.ok) throw new Error("layout not found");
+  const code = (await res.text()).split("/* EXCEL-LAYOUT START */")[1]?.split("/* EXCEL-LAYOUT END */")[0];
+  if (!code) throw new Error("layout marks missing");
+  const run = new Function("location", code + "\nreturn DEFAULT_SECTIONS;");
+  return Object.fromEntries(HOUSES.map(hs => [hs.no, run({ search: "?talo=" + hs.no })]));
+}
+const isMarked = d => !!(d && (String(d.species || "").trim() || String(d.note || "").trim()));
+// ["H4-1","H4-2","H4-3","H4-7"] → "H4-1 – H4-3, H4-7"
+function codeRanges(codes) {
+  const parts = codes.map(c => { const m = c.match(/^(.*?)(\d+)$/); return { c, base: m ? m[1] : c, n: m ? Number(m[2]) : NaN }; })
+    .sort((x, y) => x.base.localeCompare(y.base) || x.n - y.n);
+  const runs = [];
+  parts.forEach(p => {
+    const run = runs[runs.length - 1], last = run && run[run.length - 1];
+    if (last && last.base === p.base && p.n === last.n + 1) run.push(p); else runs.push([p]);
+  });
+  return runs.map(r => r.length > 2 ? r[0].c + " – " + r[r.length - 1].c : r.map(p => p.c).join(", ")).join(", ");
+}
+/* One row per plant and place: 13 amppelit of Pelargonia on the same wall are one
+   row with 13 as the number of spots. Different notes keep their own rows. */
+function houseRows(hs, data, spots) {
+  const pfx = HOUSE_PREFIX[hs.no];
+  const mine = id => pfx ? id.startsWith(pfx) : !/^K\d-/.test(id) && !/^P\d+$/.test(id) && !/^L-/.test(id);
+  const placeOf = s => s.kind === "table" ? s.name.replace(/(,| ·) osa \d.*$/, "") : s.group;   // the whole table, side or row
+  const left = new Set(Object.keys(data).filter(id => mine(id) && isMarked(data[id])));
+  const groups = new Map();
+  const add = (id, place, name, code) => {
+    const d = data[id], species = String(d.species || "").trim(), note = String(d.note || "").trim();
+    const key = JSON.stringify([species.toLowerCase(), place, note]);
+    if (!groups.has(key)) groups.set(key, { species, place, name, note, codes: [], at: 0 });
+    const g = groups.get(key);
+    g.codes.push(code); g.at = Math.max(g.at, d.at || 0);
+    left.delete(id);
+  };
+  spots.forEach(s => { if (left.has(pfx + s.id)) add(pfx + s.id, placeOf(s), s.name, s.code); });
+  // codes the map no longer has are never left out
+  [...left].forEach(id => { const place = `Vanha rivi ${id.slice(pfx.length).replace(/-?\d+$/, "")} (ei enää kartalla)`; add(id, place, place, id.slice(pfx.length)); });
+  return [...groups.values()]
+    .map(g => [g.species, g.codes.length, g.codes.length === 1 ? g.name : g.place, codeRanges(g.codes), g.note, fmtDate(g.at)])
+    .sort((x, y) => !x[0] - !y[0] || x[0].localeCompare(y[0], "fi", { sensitivity: "accent" }));   // same plant together, map order inside
+}
+function tableRows(data) {
+  const nos = new Set(tables.map(t => String(t.no)));
+  Object.keys(data).forEach(id => { if (/^P\d+$/.test(id) && isMarked(data[id])) nos.add(id.slice(1)); });
+  return [...nos].sort((a, b) => a - b).flatMap(no => {
+    const d = data[tableId(no)] || {}, plants = parsePlants(d.species);
+    return (plants.length ? plants : [{ name: "", qty: "" }])
+      .map(p => [tableName(no), p.name, p.qty ? Number(p.qty) : "", d.note || "", isMarked(d) ? fmtDate(d.at) : ""]);
+  });
+}
+async function downloadExcel(btn) {
+  if (mode === "sheets" && !getPin() && !(await askPin("open"))) return;
+  btn.disabled = true; btn.textContent = "Tehdään tiedostoa…";
+  try {
+    const [XLSX, spots, fresh] = await Promise.all([loadXlsx(), loadSpots(), mode === "sheets" ? fetchSections() : labels]);
+    if (!fresh) return;                       // the PIN changed: the opening screen is asking for it
+    const wb = XLSX.utils.book_new();
+    const addTab = (name, head, rows, widths) => {
+      const ws = XLSX.utils.aoa_to_sheet([head, ...(rows.length ? rows : [["Ei merkintöjä"]])]);
+      ws["!cols"] = widths.map(wch => ({ wch }));
+      if (rows.length) ws["!autofilter"] = { ref: ws["!ref"] };
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    };
+    HOUSES.slice().sort((p, q) => (p.kind === "Kasvihuone" ? 0 : 1) - (q.kind === "Kasvihuone" ? 0 : 1) || String(p.label).localeCompare(String(q.label), "fi", { numeric: true }))
+      .forEach(hs => addTab(houseName(hs), ["Kasvi", "Kohtia", "Paikka", "Koodit", "Muistiinpanot", "Päivitetty"], houseRows(hs, fresh, spots[hs.no]), [22, 9, 46, 24, 36, 12]));
+    addTab("Ulkopöydät", ["Pöytä", "Kasvi", "Määrä", "Muistiinpanot", "Päivitetty"], tableRows(fresh), [14, 26, 9, 36, 12]);
+    XLSX.writeFile(wb, `Alapihan Puutarha kasvit ${fmtDate(Date.now())}.xlsx`);
+  } catch (e) {
+    toast("Excel-tiedostoa ei saatu tehtyä. Tarkista verkkoyhteys ja yritä uudelleen.", "error");
+  } finally {
+    btn.disabled = false; btn.textContent = "Lataa Excel";
+  }
+}
+document.getElementById("excel").onclick = e => downloadExcel(e.currentTarget);
+
 /* ---------------- pop-up ---------------- */
 const pop = document.getElementById("pop");
 const popForm = document.getElementById("pop-form");
-const popSpecies = document.getElementById("pop-species");
+const popPlants = document.getElementById("pop-plants");
 const popNote = document.getElementById("pop-note");
 const popErr = document.getElementById("pop-err");
 let popNo = null, popBusy = false, popReturn = null;
@@ -997,6 +1137,35 @@ function setPopBusy(on) {
   pop.querySelectorAll("form button").forEach(b => b.disabled = on);
   popForm.querySelector("button[type=submit]").textContent = on ? "Tallennetaan…" : "Tallenna";
 }
+/* one box in the pop-up: plant name, and under it the amount with − and + */
+let plantSeq = 0;
+function addPlantBox(p = { name: "", qty: "" }) {
+  const n = ++plantSeq;
+  const box = document.createElement("div"); box.className = "plant-box";
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const name = make("input", { type: "text", id: "plant-name-" + n, className: "plant-name", value: p.name, placeholder: "Kirjoita kasvi, esim. orvokki", enterKeyHint: "done" });
+  const qty = make("input", { type: "text", id: "plant-qty-" + n, className: "plant-n", value: p.qty, placeholder: "kpl", inputMode: "numeric", maxLength: 5, enterKeyHint: "done" });
+  qty.addEventListener("input", () => { qty.value = qty.value.replace(/\D/g, ""); });
+  const step = (text, label, by) => {
+    const b = make("button", { type: "button", textContent: text });
+    b.setAttribute("aria-label", label);
+    b.onclick = () => { const v = Math.min(99999, Math.max(0, (Number(qty.value) || 0) + by)); qty.value = v || ""; };
+    return b;
+  };
+  const del = make("button", { type: "button", className: "danger plant-del", textContent: "Poista" });
+  del.setAttribute("aria-label", "Poista kasvi");
+  del.onclick = () => { box.remove(); markPlantBoxes(); popPlants.querySelector(".plant-box:last-child .plant-name").focus(); };
+  const row = make("div", { className: "plant-qty" });
+  row.append(step("−", "Vähennä määrää", -1), qty, step("+", "Lisää määrää", 1), del);
+  box.append(make("label", { htmlFor: name.id, textContent: "Kasvi" }), name, make("label", { htmlFor: qty.id, textContent: "Määrä" }), row);
+  popPlants.appendChild(box);
+  markPlantBoxes();
+  return name;
+}
+function markPlantBoxes() {
+  const boxes = popPlants.children;
+  for (const b of boxes) b.classList.toggle("only", boxes.length === 1);
+}
 function openPopup(no) {
   hideTip();
   popNo = no;
@@ -1004,14 +1173,16 @@ function openPopup(no) {
   const d = labels[tableId(no)] || {};
   document.getElementById("pop-code").textContent = no;
   document.getElementById("pop-title").textContent = tableName(no);
-  popSpecies.value = d.species || "";
+  popPlants.textContent = "";
+  const plants = parsePlants(d.species);
+  (plants.length ? plants : [undefined]).forEach(p => addPlantBox(p));
   popNote.value = d.note || "";
   document.getElementById("pop-clear").hidden = !d.species && !d.note;
   showPopError("");
   setPopBusy(false);
   nodes["table" + no]?.g.classList.add("selected");
   pop.hidden = false;
-  requestAnimationFrame(() => popSpecies.focus());
+  requestAnimationFrame(() => popPlants.querySelector(".plant-name").focus());
 }
 function closePopup() {
   if (pop.hidden || popBusy) return;
@@ -1043,7 +1214,21 @@ async function saveFromPopup(species, note) {
   closePopup();
   refresh();
 }
-popForm.addEventListener("submit", e => { e.preventDefault(); saveFromPopup(popSpecies.value.trim(), popNote.value.trim()); });
+popForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const plants = [];
+  for (const box of popPlants.children) {
+    const nameEl = box.querySelector(".plant-name");
+    const name = nameEl.value.replace(/;/g, ",").trim();          // ; separates plants in the sheet
+    const qty = box.querySelector(".plant-n").value.replace(/^0+/, "");
+    if (!name && qty) { showPopError("Kirjoita myös kasvin nimi, kun merkitset määrän."); nameEl.focus(); return; }
+    if (name) plants.push({ name, qty });
+  }
+  const text = joinPlants(plants);
+  if (text.length > PLANTS_MAX) { showPopError("Kasveja on liikaa yhdelle pöydälle. Lyhennä nimiä tai siirrä osa muistiinpanoihin."); return; }
+  saveFromPopup(text, popNote.value.trim());
+});
+document.getElementById("pop-add").onclick = () => { showPopError(""); const n = addPlantBox(); n.focus(); n.closest(".plant-box").scrollIntoView({ block: "nearest" }); };
 document.getElementById("pop-clear").onclick = () => saveFromPopup("", "");
 document.getElementById("pop-cancel").onclick = closePopup;
 document.getElementById("pop-remove").onclick = () => { const no = popNo; closePopup(); if (no) deleteTable(no); };

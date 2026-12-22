@@ -165,7 +165,7 @@ function build(THREE, OrbitControls) {
     if (t.floor) continue;
     const th = t.h3 ?? H_TABLE;
     for (const lx of [x + 4, x + w - 4]) for (const lz of [y + 4, y + h / 2, y + h - 4]) legs.add(at(box(4, th, 4, 0x8b8f86), lx, th / 2, lz));
-    const sp = labelSprite(THREE, t.id); at(sp, x + w / 2, th + 40, t.dir === "v" ? y - 10 : y + h / 2); group("labels").add(sp);
+    const sp = labelSprite(THREE, codeOf(t.id)); at(sp, x + w / 2, th + 40, t.dir === "v" ? y - 10 : y + h / 2); group("labels").add(sp);
   }
   // a planted table section: dark soil with rows of small flowers in the plant's colour
   // (instead of painting the whole table top), redrawn when the markings change
@@ -487,7 +487,7 @@ function build(THREE, OrbitControls) {
     if (!hit) { tip.hidden = true; return; }
     lit = hit.object; lit.material.emissive?.setHex(0x553300);
     const s = byId(lit.userData.id);
-    tip.textContent = lit.userData.label || `${s.id} · ${s.name}${s.species ? " — " + s.species : ""}`;
+    tip.textContent = lit.userData.label || `${s.code} · ${s.name}${s.species ? " — " + s.species : ""}`;
     tip.style.left = (e.clientX - r.left + 14) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; tip.hidden = false;
   });
   renderer.domElement.addEventListener("pointerleave", () => { tip.hidden = true; });
