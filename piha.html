@@ -629,6 +629,11 @@ const tableName = no => "Ulkopöytä " + no;
    table's one "Kasvi" cell in the sheet, written so that it reads well there too:
    "Basilika × 12; Korianteri × 5". An older entry without an amount is one plant. */
 const PLANTS_MAX = 200;    // the sheet script cuts a longer text
+// a greenhouse spot holds one plant and maybe its amount: "Basilika × 12"
+function splitAmount(text) {
+  const plants = parsePlants(text);
+  return plants.length === 1 ? plants[0] : { name: String(text || "").trim(), qty: "" };
+}
 function parsePlants(text) {
   return String(text || "").split(";").map(p => p.trim()).filter(Boolean).map(p => {
     const m = p.match(/^(.+?)\s*×\s*(\d+)$/);
@@ -645,7 +650,7 @@ function speciesCount(houseNo) {
     if (!d.species) return false;
     if (pfx) return id.startsWith(pfx);
     return !/^K\d-/.test(id) && !/^P\d+$/.test(id) && !/^L-/.test(id);
-  }).map(([, d]) => String(d.species).trim().toLowerCase())).size;
+  }).map(([, d]) => splitAmount(d.species).name.toLowerCase())).size;
 }
 function plantedCount(houseNo) {
   const pfx = HOUSE_PREFIX[houseNo];
@@ -1070,18 +1075,18 @@ function houseRows(hs, data, spots) {
   const left = new Set(Object.keys(data).filter(id => mine(id) && isMarked(data[id])));
   const groups = new Map();
   const add = (id, place, name, code) => {
-    const d = data[id], species = String(d.species || "").trim(), note = String(d.note || "").trim();
+    const d = data[id], { name: species, qty } = splitAmount(d.species), note = String(d.note || "").trim();
     const key = JSON.stringify([species.toLowerCase(), place, note]);
-    if (!groups.has(key)) groups.set(key, { species, place, name, note, codes: [], at: 0 });
+    if (!groups.has(key)) groups.set(key, { species, place, name, note, codes: [], qty: 0, at: 0 });
     const g = groups.get(key);
-    g.codes.push(code); g.at = Math.max(g.at, d.at || 0);
+    g.codes.push(code); g.qty += Number(qty) || 0; g.at = Math.max(g.at, d.at || 0);
     left.delete(id);
   };
   spots.forEach(s => { if (left.has(pfx + s.id)) add(pfx + s.id, placeOf(s), s.name, s.code); });
   // codes the map no longer has are never left out
   [...left].forEach(id => { const place = `Vanha rivi ${id.slice(pfx.length).replace(/-?\d+$/, "")} (ei enää kartalla)`; add(id, place, place, id.slice(pfx.length)); });
   return [...groups.values()]
-    .map(g => [g.species, g.codes.length, g.codes.length === 1 ? g.name : g.place, codeRanges(g.codes), g.note, fmtDate(g.at)])
+    .map(g => [g.species, g.qty || "", g.codes.length, g.codes.length === 1 ? g.name : g.place, codeRanges(g.codes), g.note, fmtDate(g.at)])
     .sort((x, y) => !x[0] - !y[0] || x[0].localeCompare(y[0], "fi", { sensitivity: "accent" }));   // same plant together, map order inside
 }
 function tableRows(data) {
@@ -1107,7 +1112,7 @@ async function downloadExcel(btn) {
       XLSX.utils.book_append_sheet(wb, ws, name);
     };
     HOUSES.slice().sort((p, q) => (p.kind === "Kasvihuone" ? 0 : 1) - (q.kind === "Kasvihuone" ? 0 : 1) || String(p.label).localeCompare(String(q.label), "fi", { numeric: true }))
-      .forEach(hs => addTab(houseName(hs), ["Kasvi", "Kohtia", "Paikka", "Koodit", "Muistiinpanot", "Päivitetty"], houseRows(hs, fresh, spots[hs.no]), [22, 9, 46, 24, 36, 12]));
+      .forEach(hs => addTab(houseName(hs), ["Kasvi", "Määrä", "Kohtia", "Paikka", "Koodit", "Muistiinpanot", "Päivitetty"], houseRows(hs, fresh, spots[hs.no]), [22, 9, 9, 46, 24, 36, 12]));
     addTab("Ulkopöydät", ["Pöytä", "Kasvi", "Määrä", "Muistiinpanot", "Päivitetty"], tableRows(fresh), [14, 26, 9, 36, 12]);
     XLSX.writeFile(wb, `Alapihan Puutarha kasvit ${fmtDate(Date.now())}.xlsx`);
   } catch (e) {

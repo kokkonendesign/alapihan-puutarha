@@ -487,7 +487,7 @@ function build(THREE, OrbitControls) {
     if (!hit) { tip.hidden = true; return; }
     lit = hit.object; lit.material.emissive?.setHex(0x553300);
     const s = byId(lit.userData.id);
-    tip.textContent = lit.userData.label || `${s.code} · ${s.name}${s.species ? " — " + s.species : ""}`;
+    tip.textContent = lit.userData.label || `${s.code} · ${s.name}${s.species ? " — " + s.species + (s.qty ? " × " + s.qty : "") : ""}`;
     tip.style.left = (e.clientX - r.left + 14) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; tip.hidden = false;
   });
   renderer.domElement.addEventListener("pointerleave", () => { tip.hidden = true; });

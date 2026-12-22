@@ -539,6 +539,9 @@
   .pop-x { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: none; }
   .pop input[type=text] { font-size: 1.1rem; padding: 12px 14px; }
   .pop .btns button { flex: 1 1 auto; }
+  .pop-qty { display: flex; align-items: center; gap: 8px; }
+  .pop-qty input[type=text] { width: 110px; text-align: center; }
+  .pop-qty button { width: 46px; height: 46px; padding: 0; flex: none; font-size: 1.3rem; line-height: 1; }
   .pop .danger { color: var(--select); }
   .pop input[type=password] { font: inherit; font-size: 1.1rem; padding: 12px 14px; width: 100%; box-sizing: border-box; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
   .pop-hint { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
@@ -765,7 +768,13 @@
 
     <form id="pop-form" class="pop-edit" autocomplete="off">
       <label for="pop-species">Kasvi</label>
-      <input type="text" id="pop-species" placeholder="Kirjoita kasvi, esim. basilika" enterkeyhint="done">
+      <input type="text" id="pop-species" placeholder="Kirjoita kasvi, esim. basilika" enterkeyhint="done" maxlength="190">
+      <label for="pop-qty" id="pop-qty-label">Määrä (vapaaehtoinen)</label>
+      <div class="pop-qty">
+        <button type="button" id="pop-qty-minus" aria-label="Vähennä määrää">−</button>
+        <input type="text" id="pop-qty" placeholder="kpl" inputmode="numeric" maxlength="5" enterkeyhint="done">
+        <button type="button" id="pop-qty-plus" aria-label="Lisää määrää">+</button>
+      </div>
       <label for="pop-note">Muistiinpanot (vapaaehtoinen)</label>
       <textarea id="pop-note" rows="2" placeholder="Lajike, kylvöpäivä, kastelu…"></textarea>
       <p class="pop-err" id="pop-err" role="alert" hidden></p>
@@ -1312,18 +1321,27 @@ function setStatus(state, text) {
   try { renderTaskCard(); } catch (e) { /* page still starting up */ }
 }
 
+/* The sheet keeps the amount in the same cell as the plant: "Basilika × 12".
+   On this page they are apart (s.species, s.qty), so colours, counts and search go by the plant alone. */
+function splitPlant(text) {
+  const t = String(text || ""), m = t.match(/^([^;]*[^;\s])\s*×\s*(\d+)\s*$/);
+  return m ? { species: m[1], qty: Number(m[2]) || 0 } : { species: t, qty: 0 };
+}
+const plantText = s => s.species && s.qty ? `${s.species} × ${s.qty}` : s.species;
+const sumQty = list => list.reduce((n, s) => n + (s.qty || 0), 0);
+
 function loadLocal() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     if (saved && typeof saved === "object") {
-      sections.forEach(s => { if (saved[s.id]) { s.species = saved[s.id].species || ""; s.note = saved[s.id].note || ""; } });
+      sections.forEach(s => { if (saved[s.id]) { Object.assign(s, splitPlant(saved[s.id].species)); s.note = saved[s.id].note || ""; } });
     }
   } catch (e) { /* storage unavailable: use defaults */ }
 }
 
 async function persist(s, pin) {
   if (mode === "db") {
-    await db.doc("sections/" + s.id).set({ species: s.species, note: s.note });
+    await db.doc("sections/" + s.id).set({ species: plantText(s), note: s.note });
     return;
   }
   if (mode === "sheets") {
@@ -1338,7 +1356,7 @@ async function persist(s, pin) {
       const res = await fetch(SHEETS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: s.species, note: s.note, pin: pin || "", by: loggerName() }),
+        body: JSON.stringify({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: plantText(s), note: s.note, pin: pin || "", by: loggerName() }),
       });
       const out = await res.json();
       if (!out.ok) {
@@ -1354,7 +1372,7 @@ async function persist(s, pin) {
   }
   try {
     const out = {};
-    sections.forEach(x => out[x.id] = { species: x.species, note: x.note });
+    sections.forEach(x => out[x.id] = { species: plantText(x), note: x.note });
     localStorage.setItem(STORE_KEY, JSON.stringify(out));
   } catch (e) { /* ignore */ }
 }
@@ -1375,7 +1393,7 @@ async function persistMany(list, pin) {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "saveMany", pin: pin || "", by: loggerName(),
-        rows: list.map(s => ({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: s.species, note: s.note })) }),
+        rows: list.map(s => ({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: plantText(s), note: s.note })) }),
     });
     const out = await res.json();
     if (out.ok) return list;
@@ -1399,7 +1417,7 @@ function applyRemote(docs) {
   sections.forEach((s, i) => {
     const d = byDoc[s.id];
     const def = DEFAULT_SECTIONS[i];
-    s.species = d ? String(d.species || "") : def.species;
+    Object.assign(s, splitPlant(d ? d.species : def.species));
     s.note = d ? String(d.note || "") : def.note;
     s.at = d ? Number(d.at) || 0 : 0;   // when it was last saved
   });
@@ -1440,7 +1458,7 @@ function showSheet(sections) {
   // every plant name in every greenhouse, so a plant gets the same colour everywhere
   allPlantNames = Object.entries(sections).filter(([id]) => !id.startsWith("L-"))
     // an outdoor table (P1…) can hold several plants: "Basilika × 12; Korianteri × 5"
-    .flatMap(([id, d]) => /^P\d+$/.test(id) ? String(d.species || "").split(";").map(p => p.replace(/\s*×\s*\d+\s*$/, "")) : [String(d.species || "")]);
+    .flatMap(([id, d]) => /^P\d+$/.test(id) ? String(d.species || "").split(";").map(p => p.replace(/\s*×\s*\d+\s*$/, "")) : [splitPlant(d.species).species]);
   const entries = Object.entries(sections)
     .filter(([id]) => id.startsWith(HOUSE_PREFIX))
     .map(([id, d]) => ({ id: id.slice(HOUSE_PREFIX.length), exists: true, data: () => d }));
@@ -1664,10 +1682,11 @@ function drawSections() {
 function refreshSection(s) {
   const n = nodes[s.id];
   n.g.classList.toggle("empty", !s.species);
-  n.g.setAttribute("aria-label", `${s.code}, ${s.name}: ${s.species || "ei merkitty"}`);
+  n.g.setAttribute("aria-label", `${s.code}, ${s.name}: ${plantText(s) || "ei merkitty"}`);
   if (n.label) {
     const max = s.kind === "lane" ? 36 : s.kind === "table" ? 18 : 30;
-    n.label.textContent = s.species ? truncate(s.species, max) : "";
+    const full = plantText(s);   // the amount shows on the map when it fits
+    n.label.textContent = full.length <= max ? full : truncate(s.species, max);
     n.label.classList.toggle("empty", !s.species);
   }
 }
@@ -2029,13 +2048,18 @@ function bindSection(grp, id) {
   grp.addEventListener("blur", () => setHighlight(id, false));
 }
 
+// one plant in one or more spots: "Basilika × 12", or "Basilika · yhteensä 36 kpl"
+function patchText(list) {
+  const total = sumQty(list);
+  return list.length === 1 ? plantText(list[0]) : list[0].species + (total ? ` · yhteensä ${total} kpl` : "");
+}
 function showTip(id, e) {
   const s = byId(id);
   tip.innerHTML = "";
   const patch = patchOf(id);
   const b = document.createElement("b");
   b.textContent = patch.length > 1 ? `${codeOf(patch[0])}–${codeOf(patch[patch.length - 1]).split("-").pop()} · ${describePots(patch)}` : `${s.code} · ${s.name}`;
-  tip.append(b, document.createTextNode(s.species || "Kasvia ei ole vielä merkitty"));
+  tip.append(b, document.createTextNode(patchText(patch.map(byId)) || "Kasvia ei ole vielä merkitty"));
   tip.classList.add("show");
   moveTip(e);
 }
@@ -2066,6 +2090,8 @@ function select(id) {
 const pop = document.getElementById("pop");
 const popForm = document.getElementById("pop-form");
 const popSpecies = document.getElementById("pop-species");
+const popQty = document.getElementById("pop-qty");
+let popKeepQty = false;   // the chosen spots have different amounts: an empty field keeps them
 const popNote = document.getElementById("pop-note");
 let popId = null, popIds = null;   // popIds: several amppelit saved together
 
@@ -2084,11 +2110,16 @@ function openPopup(id, ids) {
   // several pots: fill in the plant only if they all have the same one
   const same = group.every(x => x.species === s.species && x.note === s.note);
   const species = same ? s.species : "", note = same ? s.note : "";
-  document.getElementById("pop-view").textContent = species || (same ? "Kasvia ei ole vielä merkitty" : "Eri kasveja");
+  const sameQty = group.every(x => (x.qty || 0) === (s.qty || 0));
+  popKeepQty = same && !!species && !sameQty;
+  document.getElementById("pop-view").textContent = (species && (sameQty ? plantText(s) : patchText(group))) || (same ? "Kasvia ei ole vielä merkitty" : "Eri kasveja");
   document.getElementById("pop-view").classList.toggle("none", !species);
   document.getElementById("pop-view-note").textContent = note;
   popSpecies.value = species;
   popNote.value = note;
+  popQty.value = species && sameQty && s.qty ? s.qty : "";
+  popQty.placeholder = popKeepQty ? "eri määriä" : "kpl";
+  document.getElementById("pop-qty-label").textContent = popIds.length > 1 ? "Määrä yhdessä kohdassa (vapaaehtoinen)" : "Määrä (vapaaehtoinen)";
   popSpecies.placeholder = popIds.length > 1 ? `Sama kasvi kaikkiin (${popIds.length})` : "Kirjoita kasvi, esim. basilika";
   document.getElementById("pop-clear").hidden = !group.some(x => x.species || x.note);
   showPopError("");
@@ -2117,17 +2148,19 @@ function setPopBusy(on) {
   popForm.querySelector("button[type=submit]").textContent = on ? `Tallennetaan${n}…` : "Tallenna";
 }
 
-async function saveFromPopup(species, note) {
+// qty null = every spot keeps the amount it has
+async function saveFromPopup(species, note, qty) {
   const targets = (popIds || (popId ? [popId] : [])).map(byId).filter(Boolean);
   if (!targets.length) { closePopup(); return; }
   if (popBusy) return;
+  const qtyOf = t => qty === null ? t.qty || 0 : qty;
   const done = () => {
     if (ampSel.length) setAmpSel([]);
     editing = false;
     renderDetail();
   };
   if (mode !== "sheets") {
-    targets.forEach(t => { t.species = species; t.note = note; t.at = Date.now(); });
+    targets.forEach(t => { t.qty = qtyOf(t); t.species = species; t.note = note; t.at = Date.now(); });
     closePopup();
     for (const t of targets) await commit(t);
     done();
@@ -2141,10 +2174,10 @@ async function saveFromPopup(species, note) {
   setPopBusy(true);
   let saved = [], error = null;
   try {
-    saved = (await persistMany(targets.map(t => ({ ...t, species, note })), pin)).map(x => x.id);
+    saved = (await persistMany(targets.map(t => ({ ...t, species, note, qty: qtyOf(t) })), pin)).map(x => x.id);
   } catch (e) { error = e; }
   const okOnes = targets.filter(t => saved.includes(t.id));
-  okOnes.forEach(t => { t.species = species; t.note = note; t.at = Date.now(); refreshSection(t); });
+  okOnes.forEach(t => { t.qty = qtyOf(t); t.species = species; t.note = note; t.at = Date.now(); refreshSection(t); });
   const left = targets.filter(t => !saved.includes(t.id));
   if (left.length) {
     setPopBusy(false);
@@ -2171,11 +2204,18 @@ async function saveFromPopup(species, note) {
 
 popForm.addEventListener("submit", e => {
   e.preventDefault();
-  saveFromPopup(popSpecies.value.trim(), popNote.value.trim());
+  const typed = splitPlant(popSpecies.value.trim());   // "Basilika × 12" typed as the plant works too
+  const qty = popQty.value ? Number(popQty.value) : typed.qty || (popKeepQty && typed.species ? null : 0);
+  if (!typed.species && qty) { showPopError("Kirjoita myös kasvin nimi, kun merkitset määrän."); popSpecies.focus(); return; }
+  saveFromPopup(typed.species, popNote.value.trim(), qty);
 });
+popQty.addEventListener("input", () => { popQty.value = popQty.value.replace(/\D/g, ""); });
+const stepQty = by => { popQty.value = Math.min(99999, Math.max(0, (Number(popQty.value) || 0) + by)) || ""; };
+document.getElementById("pop-qty-minus").onclick = () => stepQty(-1);
+document.getElementById("pop-qty-plus").onclick = () => stepQty(1);
 document.getElementById("pop-cancel").onclick = closePopup;
 document.getElementById("pop-close").onclick = closePopup;
-document.getElementById("pop-clear").onclick = () => saveFromPopup("", "");
+document.getElementById("pop-clear").onclick = () => saveFromPopup("", "", 0);
 pop.addEventListener("click", e => { if (e.target === pop) closePopup(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
@@ -2218,7 +2258,7 @@ function renderDetail() {
 
   const sp = document.createElement("div");
   sp.className = "species" + (s.species ? "" : " none");
-  sp.textContent = s.species || "Kasvia ei ole vielä merkitty";
+  sp.textContent = plantText(s) || "Kasvia ei ole vielä merkitty";
   detail.appendChild(sp);
   if (s.note) { const n = document.createElement("p"); n.className = "note"; n.textContent = s.note; detail.appendChild(n); }
   if (!canWrite) return;
@@ -2242,9 +2282,10 @@ function renderCounts() {
     const name = s.species.trim();
     if (!name) continue;
     const key = name.toLowerCase();
-    if (!byPlant.has(key)) byPlant.set(key, { name, total: 0, kinds: {}, at: 0 });
+    if (!byPlant.has(key)) byPlant.set(key, { name, total: 0, qty: 0, kinds: {}, at: 0 });
     const e = byPlant.get(key);
     e.total++;
+    e.qty += s.qty || 0;
     e.at = Math.max(e.at, s.at || 0);   // the newest change to this plant
     const k = s.floor ? "table" : s.kind;
     e.kinds[k] = (e.kinds[k] || 0) + 1;
@@ -2262,7 +2303,7 @@ function renderCounts() {
     const b = document.createElement("button"); b.type = "button";
     const name = document.createElement("span"); name.className = "c-name"; name.textContent = e.name;
     const where = document.createElement("span"); where.className = "c-where";
-    where.textContent = Object.entries(e.kinds).map(([k, n]) => `${n} ${KIND_WORDS[k][n === 1 ? 0 : 1]}`).join(", ");
+    where.textContent = Object.entries(e.kinds).map(([k, n]) => `${n} ${KIND_WORDS[k][n === 1 ? 0 : 1]}`).join(", ") + (e.qty ? ` · yhteensä ${e.qty} kpl` : "");
     const num = document.createElement("span"); num.className = "c-num"; num.textContent = e.total;
     const c = colorOf(e.name);
     if (c) { num.style.background = c; num.style.color = "#fff"; }
@@ -2324,22 +2365,22 @@ async function downloadExcel(btn) {
     const plants = [...byPlant.values()].sort((a, b) => b.spots.length - a.spots.length || a.name.localeCompare(b.name, "fi"));
     const count = (e, k) => e.spots.filter(s => (s.floor ? "table" : s.kind) === k).length;
 
-    const summary = [["Kasvi", "Yhteensä", "Amppelit", "Pöydän osat", "Kukkakourut", "Viimeksi päivitetty"]];
-    plants.forEach(e => summary.push([e.name, e.spots.length, count(e, "plants"), count(e, "table"), count(e, "lane"),
+    const summary = [["Kasvi", "Määrä", "Kohtia", "Amppelit", "Pöydän osat", "Kukkakourut", "Viimeksi päivitetty"]];
+    plants.forEach(e => summary.push([e.name, sumQty(e.spots) || "", e.spots.length, count(e, "plants"), count(e, "table"), count(e, "lane"),
       fmtDate(Math.max(0, ...e.spots.map(s => s.at || 0)))]));
-    summary.push(["Yhteensä", marked.length, marked.filter(s => s.kind === "plants").length,
+    summary.push(["Yhteensä", sumQty(marked) || "", marked.length, marked.filter(s => s.kind === "plants").length,
       marked.filter(s => s.kind === "table").length, marked.filter(s => s.kind === "lane").length, ""]);
 
-    const spots = [["Kasvi", "Tyyppi", "Koodi", "Paikka", "Muistiinpanot", "Päivitetty"]];
+    const spots = [["Kasvi", "Määrä", "Tyyppi", "Koodi", "Paikka", "Muistiinpanot", "Päivitetty"]];
     const kindOrder = s => ({ plants: 0, table: 1, lane: 2 })[s.kind];
     plants.forEach(e => e.spots.slice().sort((a, b) => kindOrder(a) - kindOrder(b))
-      .forEach(s => spots.push([e.name, kindName(s), s.code, s.name, s.note, fmtDate(s.at)])));
+      .forEach(s => spots.push([e.name, s.qty || "", kindName(s), s.code, s.name, s.note, fmtDate(s.at)])));
 
     const wb = XLSX.utils.book_new();
     const ws1 = XLSX.utils.aoa_to_sheet(summary);
-    ws1["!cols"] = [{ wch: 26 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 18 }];
+    ws1["!cols"] = [{ wch: 26 }, { wch: 9 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 18 }];
     const ws2 = XLSX.utils.aoa_to_sheet(spots);
-    ws2["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 10 }, { wch: 46 }, { wch: 36 }, { wch: 12 }];
+    ws2["!cols"] = [{ wch: 22 }, { wch: 9 }, { wch: 18 }, { wch: 10 }, { wch: 46 }, { wch: 36 }, { wch: 12 }];
     XLSX.utils.book_append_sheet(wb, ws1, "Yhteenveto");
     XLSX.utils.book_append_sheet(wb, ws2, "Kaikki kohdat");
     XLSX.writeFile(wb, `${HOUSE_NAME} – kasvit ${fmtDate(Date.now())}.xlsx`);
@@ -2505,12 +2546,14 @@ function mk(tag, props, ...kids) {
 function moveGroups(moves) {
   const g = new Map();
   moves.forEach((m, i) => {
-    const key = (m.batch ?? houseOfId(m.from) + ">" + houseOfId(m.to)) + "|" + m.species;
-    if (!g.has(key)) g.set(key, { batch: m.batch, species: m.species, n: 0, from: HOUSE_NAMES[houseOfId(m.from)], to: HOUSE_NAMES[houseOfId(m.to)], fromHouse: houseOfId(m.from), toHouse: houseOfId(m.to) });
+    const key = (m.batch ?? houseOfId(m.from) + ">" + houseOfId(m.to)) + "|" + splitPlant(m.species).species;
+    if (!g.has(key)) g.set(key, { batch: m.batch, species: splitPlant(m.species).species, n: 0, qty: 0, from: HOUSE_NAMES[houseOfId(m.from)], to: HOUSE_NAMES[houseOfId(m.to)], fromHouse: houseOfId(m.from), toHouse: houseOfId(m.to) });
     g.get(key).n++;
+    g.get(key).qty += splitPlant(m.species).qty;
   });
   return [...g.values()];
 }
+const moveText = g => `${g.n} × ${g.species}` + (g.qty ? ` (${g.qty} kpl)` : "");
 async function taskPost(body) {
   const pin = getPin();
   if (!pin) { askPin(); throw new Error("pin"); }
@@ -2534,7 +2577,7 @@ function startDraft() {
 function draftTakeSources() {
   const src = ampSel.map(byId).filter(s => s.species.trim());
   if (!src.length) { taskMsg = "Valitse kartalta kohtia, joissa on kasvi."; renderTaskCard(true); return; }
-  taskDraft.pending = src.map(s => ({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: s.species.trim(), note: s.note || "" }));
+  taskDraft.pending = src.map(s => ({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: plantText({ species: s.species.trim(), qty: s.qty }), note: s.note || "" }));
   taskMsg = ""; saveDraft(); setAmpSel([]);
 }
 function draftPlaceTargets() {
@@ -2621,7 +2664,7 @@ function buildTaskCard(card, state) {
     t.desc ? mk("p", { class: "task-desc" }, t.desc) : "",
     seg,
     mk("p", { class: "task-legend" }, mk("i", { class: "lg-from" }), "otetaan täältä ", mk("i", { class: "lg-to" }), "viedään tänne"),
-    mk("ul", { class: "task-moves" }, moveGroups(t.moves).map(g => mk("li", {}, mk("b", {}, `${g.n} × ${g.species}`), ` · ${g.from} → ${g.to}`))),
+    mk("ul", { class: "task-moves" }, moveGroups(t.moves).map(g => mk("li", {}, mk("b", {}, moveText(g)), ` · ${g.from} → ${g.to}`))),
     houses.length ? mk("p", { class: "task-houses" }, "Myös: ", ...houses.map(h => mk("a", { href: `kasvihuone.html?talo=${h}&tehtava=${encodeURIComponent(t.id)}` }, HOUSE_NAMES[h] + " "))) : "",
     mk("p", { id: "tc-msg", class: "task-msg" }),
     t.status === "avoin"
@@ -2641,7 +2684,7 @@ function updateTaskCard(card, state) {
   if (d.pending) {
     const n = d.pending.length, k = ampSel.length;
     step.append(mk("p", { class: "task-stepno" }, "Vaihe 2/3 · Minne?"),
-      mk("p", {}, mk("b", {}, `${n} × ${[...new Set(d.pending.map(p => p.species))].join(", ")}`),
+      mk("p", {}, mk("b", {}, moveText({ n, species: [...new Set(d.pending.map(p => splitPlant(p.species).species))].join(", "), qty: sumQty(d.pending.map(p => splitPlant(p.species))) })),
       ` – napauta kartalta ${n} kohtaa, minne ne viedään. Toiseen kasvihuoneeseen pääset yläreunan nuolilla.`),
       mk("div", { class: "btns" },
         mk("button", { type: "button", class: "primary", onclick: draftPlaceTargets, ...(k === n ? {} : { disabled: "" }) }, `Siirrä tänne (${k}/${n})`),
@@ -2654,7 +2697,7 @@ function updateTaskCard(card, state) {
   }
   const ul = card.querySelector("#tc-moves");
   ul.innerHTML = "";
-  moveGroups(d.moves).forEach(g => ul.append(mk("li", {}, mk("b", {}, `${g.n} × ${g.species}`), ` · ${g.from} → ${g.to} `,
+  moveGroups(d.moves).forEach(g => ul.append(mk("li", {}, mk("b", {}, moveText(g)), ` · ${g.from} → ${g.to} `,
     mk("button", { type: "button", class: "task-x", "aria-label": "Poista siirto", onclick: () => { d.moves = d.moves.filter(m => m.batch !== g.batch); saveDraft(); renderTaskCard(); } }, "×"))));
   const save = card.querySelector("#tc-save");
   if (save) save.disabled = taskBusy;
@@ -2671,7 +2714,7 @@ function applyTaskMarks() {
     const id = localOf(full), n = id && nodes[id];
     if (!n) return;
     n.g.classList.add(c);
-    if (species) n.g.style.setProperty("--tc", colorOf(species) || "var(--accent)");
+    if (species) n.g.style.setProperty("--tc", colorOf(splitPlant(species).species) || "var(--accent)");
   };
   if (taskDraft && !taskView) {
     taskDraft.moves.forEach(m => { mark(m.from, "t-from"); mark(m.to, "t-to"); });
