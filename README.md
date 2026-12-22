@@ -7,6 +7,9 @@ Interaktiivinen kartta Alapihan Puutarhasta.
   Kasvihuonetta napauttamalla pääsee sisälle, ulkopöydälle voi kirjoittaa kasvin suoraan.
 - **Kasvikartta (`kasvihuone.html?talo=1…5` → `docs/kasvihuone.html`):** pöydät, kukkakourut, amppelit ja lattia.
   Kasvihuone 1 (talo=2, iso keskimmäinen) käyttää alkuperäisiä koodeja (T4-S1…), muut etuliitettä: Tilaushuone A (talo=1) = K1-, Tilaushuone B (talo=5) = K5-, Kasvihuone 2 (talo=3) = K3-, Kasvihuone 3 (talo=4) = K4-. Amppelit valitaan ryhmänä: napauta useampaa amppelia (tai Koko rivi) ja Merkitse kasvi tallentaa saman kasvin kaikkiin (H3-5 = rivi H3, amppeli 5). Ulkopöydät ovat P1–P8.
+  Nämä ovat taulukkoon tallentuvat koodit. Sivulla ja Excelissä näkyvät selkeämmät tunnukset (`codeOf` tiedostossa
+  `kasvihuone.html`): P = pöytä, A = amppelirivi, K1 / K2 = ylempi / alempi kukkakouru, HY = hylly tai päällekkäiset
+  kourut, LV / LO / LT = lattia. Esimerkiksi taulukon T4-S1 näkyy sivulla tunnuksena P4-S1.
 - **Merkinnät:** jaettu Google-taulukko, johon sivu yhdistää Apps Script -verkkosovelluksen kautta (`apps-script/Code.gs`)
 
 ## Muokkaaminen

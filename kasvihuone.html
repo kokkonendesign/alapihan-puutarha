@@ -438,7 +438,8 @@
   .map.searching .sec.plants.match .hit { stroke: var(--select); stroke-width: 3; stroke-dasharray: none; }
 
   .badge circle { fill: var(--badge-bg); }
-  .badge text { fill: var(--badge-ink); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .badge text { fill: var(--badge-ink); font-size: 24px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .badge.long text { font-size: 20px; }
   .sec-label { fill: var(--ink); font-size: 17px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
   .sec-label.empty { fill: var(--muted); font-weight: 400; font-style: italic; font-size: 15px; }
 
@@ -805,12 +806,32 @@
   addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("view3d").hidden) close3D(); });
 </script>
 <script src="pin-gate.js"></script>
+<script src="tour.js"></script>
+<script>
+Tour.setup({
+  key: "alapiha-tour-talo-v1",
+  steps: [
+    { sel: "#map", title: "Kasvihuoneen kartta", text: "Tämä on kasvihuone ylhäältä katsottuna. Sisäänkäynti on alhaalla, kuten kävelisit ovesta sisään." },
+    { sel: "#tabs", title: "Mitä kartalla näkyy", text: "Valitse tästä, näytetäänkö kaikki, vain pöydät, kukkakourut vai amppelit." },
+    { sel: "#map", title: "Valitse paikka", text: "Napauta pöytää tai hyllyä. Voit myös vetää sormella tai hiirellä useamman paikan yli kerralla." },
+    { title: "Merkitse kasvi", text: "Kun paikka on valittu, alas ilmestyy Merkitse kasvi -nappi. Sillä kirjataan, mikä kasvi paikassa on." },
+    { sel: "#search", title: "Etsi kasvia", text: "Kirjoita kasvin nimi, niin kartalla korostuvat paikat, joissa sitä on." },
+    { sel: "#house-nav", title: "Vaihda kasvihuonetta", text: "Nuolilla siirryt suoraan seuraavaan tai edelliseen kasvihuoneeseen." },
+    { sel: "#open-3d", title: "3D-näkymä", text: "Tästä näet kasvihuoneen kolmiulotteisena. Voit kääntää ja zoomata sitä." },
+    { sel: "#back", title: "Takaisin pihalle", text: "Tästä pääset takaisin koko pihan karttaan." },
+    { sel: ".tour-help", title: "Ohje aina saatavilla", text: "Voit katsoa tämän kierroksen uudelleen painamalla ?-nappia." }
+  ]
+});
+</script>
 <script>
 /* ------------------------------------------------------------------
    Sections of the greenhouse. Edit the "species" and "note" values
    here to set the default labels everyone sees. Labels edited in the
    page are saved in this browser on top of these defaults.
 ------------------------------------------------------------------- */
+/* The yard page's "Lataa Excel" also runs the part between the EXCEL-LAYOUT marks, to
+   name every spot in every greenhouse. Keep the marks, and keep page elements out of it. */
+/* EXCEL-LAYOUT START */
 /* Which greenhouse this is: kasvihuone.html?talo=1…5 (opened from the yard page).
    Kasvihuone 1 (talo=2) keeps the original codes (T4-S1…); the others get a prefix
    (K1-T4-S1…), so all four share one spreadsheet without mixing up. */
@@ -956,7 +977,7 @@ const CUSTOM_LAYOUTS = {
     const amps = [{ id: "H1", name: "Amppelit keskikäytävän yllä", pts: row(14, TOP + 24, TOP + LEN - 24, mid), r: 12, badge: [mid, TOP + LEN + 12] }];
     range(8, TOP + 50, TOP + LEN - 50).forEach((y, i) => {
       amps.push({ id: "P" + (i + 1), name: `Amppelitanko ${i + 1}/8 (poikittain)${i === 0 ? ", takana" : i === 7 ? ", edessä" : ""}`,
-        pts: xs.map(x => [Math.round(x) + tw / 2, y]), r: 11, badge: [W + 2, y] });
+        pts: xs.map(x => [Math.round(x) + tw / 2, y]), r: 11, badge: [W - 3, y] });
     });
     return { W, H, TOP, LEN, floors: false, tables, extras, geom, door, amps, exit, towers, herb, wallSpan: [xs[0] - 16, xs[3] + tw + 16],
       heater: { rect: heater, color: 0xe2b23a, label: "Lämmitin (keltainen), edessä vasemmalla" },
@@ -994,7 +1015,7 @@ CUSTOM_LAYOUTS["2"] = (() => {
     { id: "T4", place: "keskellä, käytävän vasemmalla puolella", dir: "v", lines: 4, rect: [195, TOP, TW, LEN] },
     { id: "T6", place: "keskellä, käytävän oikealla puolella", dir: "v", lines: 4, rect: [195 + TW + 91, TOP, TW, LEN] },
     { id: "T7", place: "oikea seinä", dir: "v", lines: 4, rect: [195 + 2 * (TW + 91), TOP, TW, LEN] },
-    { id: "LV", title: "Lattia, vasen", place: "vasen reuna, T3:n edessä", dir: "v", floor: true, badgeY: TOP + 404 - 17, rect: [6, TOP + 404, 76, LEN - 404] },   // ~80 cm wide floor styrox
+    { id: "LV", title: "Lattia, vasen", place: "vasen reuna, T3:n edessä", dir: "v", floor: true, badgeAt: [82 + 28, TOP + 404 + 30], rect: [6, TOP + 404, 76, LEN - 404] },   // ~80 cm wide floor styrox
     { id: "LO", title: "Lattia, oikea", place: "oikea reuna", dir: "v", floor: true, rect: [W - 82, TOP, 76, LEN] },
   ];
   const extras = [], geom = {};
@@ -1121,7 +1142,7 @@ const DEFAULT_SECTIONS = [
 function genExtras() {
   if (LAYOUT.extras) return [
     ...LAYOUT.extras.map(e => ({ species: "", note: "", ...e })),
-    ...LAYOUT.amps.map(a => ({ id: a.id, kind: "plants", group: "Amppelit", name: "Amppelit, " + a.name.replace(/^Amppelit\s*/, ""), species: "", note: "" })),
+    ...LAYOUT.amps.map(a => ({ id: a.id, kind: "plants", group: "Amppelit", name: "Amppelit, " + a.name.replace(/^Amppelit\b\s*/, ""), species: "", note: "" })),
   ];
   return [
     ...(LAYOUT.floors ? [
@@ -1146,7 +1167,6 @@ const DOOR = LAYOUT.door || [W / 2 - 50, W / 2 + 50];   // entrance gap in the f
 // extra floor added outside the original sketch on the left and right,
 // where the outermost kukkakourut (reunimmaiset) run along the walls
 const EDGE_LANE_X = 25, EDGE_LANE_W = 12;
-const FRAME_BADGE_Y = LAYOUT.TOP - 17;
 const SIDE_W = 14, SIDE_GAP = 2, PART_GAP = 4;
 const GEOM = IS_ORIGINAL && !LAYOUT.amps ? {
   H1: { pts: range(5, 78, 230).map(x => [x, 52]),  r: 11, badge: [272, 52] },
@@ -1227,6 +1247,38 @@ DEFAULT_SECTIONS.splice(DEFAULT_SECTIONS.findIndex(s => s.kind === "plants"), AM
     });
   }));
 
+/* ---------------- the codes people see (kata's letters) ----------------
+   P = pöytä, A = amppelirivi, K1 / K2 = upper / lower kukkakouru, HY = hylly
+   (also kukkakourut stacked on top of one another), LV / LO / LT = lattia.
+   P4-S1 = pöytä 4, osa 1; P4-K1-2 = its upper kouru 2; A10-5 = row 10, amppeli 5.
+   Only the shown code changes: the saved id (T4-S1, H3-5, KE-2…) stays as it is
+   in the Google Sheet, so every saved plant keeps its place. */
+const CODE_EXACT = { "2": { "KE": "HY2-1", "KR-L": "K1-L", "KR-L2": "K2-L", "KR-R": "K1-R", "KR-R2": "K2-R" } }[HOUSE_NO] || {};
+const CODE_HEAD = {
+  // Kasvihuone 3: amppeli rows from the left wall to the right wall
+  "2": { H3: "A1", R1: "A2", R2: "A3", R3: "A4", R4: "A5", R5: "A6", R6: "A7", R7: "A8", R8: "A9", H4: "A10", KT: "HY1", KE: "HY2" },
+  // Kasvihuone 2: the 8 bars from back to front, then the row above the middle path
+  "3": { P1: "A1", P2: "A2", P3: "A3", P4: "A4", P5: "A5", P6: "A6", P7: "A7", P8: "A8", H1: "A9",
+    THL: "HY1", THR: "HY2", KHL: "HY3", KHR: "HY4", KE: "HY5", YH: "HY6", YP: "HY7" },
+  "4": { HY: "HY1" },
+}[HOUSE_NO] || {};
+function codeOf(id) {
+  if (CODE_EXACT[id]) return CODE_EXACT[id];
+  const [head, ...more] = id.split("-"), rest = more.join("-");
+  if (CODE_HEAD[head]) return CODE_HEAD[head] + (rest && "-" + rest);
+  if (/^H\d+$/.test(head)) return "A" + head.slice(1) + (rest && "-" + rest);
+  if (!/^T\d+$/.test(head)) return id;
+  const table = "P" + head.slice(1), under = /^A(\d*)$/.exec(rest);
+  if (under) return table + "-K2" + (under[1] && "-" + under[1]);
+  if (/^\d+$/.test(rest)) return table + "-K1-" + rest;
+  return table + (rest && "-" + rest);
+}
+DEFAULT_SECTIONS.forEach(s => {
+  s.code = codeOf(s.id);
+  for (const k of ["name", "group"]) s[k] = s[k].replace(/\bT(\d)\b/g, "P$1");   // "Pöytä T4" → "Pöytä P4"
+});
+
+/* EXCEL-LAYOUT END */
 /* ---------------- state + storage ----------------
    Published on claude.ai: labels live in the artifact's shared database
    (collection "sections", one document per section id), so everyone
@@ -1244,6 +1296,8 @@ function setPin(v) { if (window.PinGate) return PinGate.setPin(v); try { v ? loc
 const loggerName = () => (window.PinGate ? PinGate.getName() : "");
 // no PIN yet (the site sat unused, or the PIN changed): show the opening screen once and wait
 const askPin = reason => (window.PinGate ? PinGate.require(reason) : Promise.resolve(""));
+// the sheet's Paikka column: "Kasvihuone 3 · A10-5 · Amppeli 5/25, oikea seinä"
+const sheetPlace = s => `${HOUSE_NAME} · ${s.code} · ${s.name}`;
 let sections = DEFAULT_SECTIONS.map(s => ({ ...s }));
 let mode = "local";       // "local" | "db" | "sheets" | "none"
 let pendingSaves = 0;
@@ -1284,7 +1338,7 @@ async function persist(s, pin) {
       const res = await fetch(SHEETS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ id: HOUSE_PREFIX + s.id, name: HOUSE_NAME + " · " + s.name, species: s.species, note: s.note, pin: pin || "", by: loggerName() }),
+        body: JSON.stringify({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: s.species, note: s.note, pin: pin || "", by: loggerName() }),
       });
       const out = await res.json();
       if (!out.ok) {
@@ -1321,7 +1375,7 @@ async function persistMany(list, pin) {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "saveMany", pin: pin || "", by: loggerName(),
-        rows: list.map(s => ({ id: HOUSE_PREFIX + s.id, name: HOUSE_NAME + " · " + s.name, species: s.species, note: s.note })) }),
+        rows: list.map(s => ({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: s.species, note: s.note })) }),
     });
     const out = await res.json();
     if (out.ok) return list;
@@ -1384,7 +1438,9 @@ async function loadSheet() {
 }
 function showSheet(sections) {
   // every plant name in every greenhouse, so a plant gets the same colour everywhere
-  allPlantNames = Object.entries(sections).filter(([id]) => !id.startsWith("L-")).map(([, d]) => String(d.species || ""));
+  allPlantNames = Object.entries(sections).filter(([id]) => !id.startsWith("L-"))
+    // an outdoor table (P1…) can hold several plants: "Basilika × 12; Korianteri × 5"
+    .flatMap(([id, d]) => /^P\d+$/.test(id) ? String(d.species || "").split(";").map(p => p.replace(/\s*×\s*\d+\s*$/, "")) : [String(d.species || "")]);
   const entries = Object.entries(sections)
     .filter(([id]) => id.startsWith(HOUSE_PREFIX))
     .map(([id, d]) => ({ id: id.slice(HOUSE_PREFIX.length), exists: true, data: () => d }));
@@ -1502,9 +1558,10 @@ function drawStatic() {
 
 const nodes = {}; // id -> { g, label }
 
+const BADGE_R = 25;   // the round code labels (P4, A10, HY2)
 function drawBadge(parent, x, y, text) {
-  const b = el("g", { class: "badge" }, parent);
-  el("circle", { cx: x, cy: y, r: 15 }, b);
+  const b = el("g", { class: "badge" + (text.length > 2 ? " long" : "") }, parent);
+  el("circle", { cx: x, cy: y, r: BADGE_R }, b);
   el("text", { x, y }, b).textContent = text;
   return b;
 }
@@ -1539,7 +1596,7 @@ function drawSection(s) {
     el("circle", { class: "pot", cx, cy, r: g.r }, grp);
   }
 
-  if (g.badge) drawBadge(grp, g.badge[0], g.badge[1], s.id);
+  if (g.badge) drawBadge(grp, g.badge[0], g.badge[1], s.code);
 
   nodes[s.id] = { g: grp, label };
   bindSection(grp, s.id);
@@ -1554,26 +1611,52 @@ function drawSections() {
     const [x, y, w, h] = t.rect;
     const frame = el("g", { class: "frame" }, svg);
     el("rect", { class: "frame-outline", x, y, width: w, height: h, rx: 4 }, frame);
-    // long tables: badge above the back end; back-wall tables: badge at their outer end
-    const outerLeft = x + w / 2 < W / 2;
-    drawBadge(frame, t.dir === "v" ? x + w / 2 : (outerLeft ? x - 18 : x + w + 18), t.dir === "v" ? (t.badgeY ?? FRAME_BADGE_Y) : y + h / 2, t.id);
   }
 
   sections.filter(s => s.kind === "lane").forEach(drawSection);
+
+  // the code badges go on top of the kourut, so a shelf never covers one (not clickable)
+  for (const t of TABLES) {
+    const [x, y, w, h] = t.rect;
+    // long tables: badge above the back end; back-wall tables: badge at their outer end
+    const outerLeft = x + w / 2 < W / 2;
+    const [bx, by] = t.badgeAt || (t.dir === "v" ? [x + w / 2, y - BADGE_R - 3] : [outerLeft ? x - BADGE_R - 3 : x + w + BADGE_R + 3, y + h / 2]);
+    drawBadge(svg, bx, by, codeOf(t.id));
+  }
+  // each hylly: its code at the right end (at the back end if it runs front to back)
+  const shelves = new Map();
+  for (const s of sections) {
+    const code = s.kind === "lane" && /^HY\d+/.exec(s.code)?.[0], b = code && GEOM[s.id].rect;
+    if (!b) continue;
+    const a = shelves.get(code) || [Infinity, Infinity, -Infinity, -Infinity];
+    shelves.set(code, [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[0] + b[2]), Math.max(a[3], b[1] + b[3])]);
+  }
+  shelves.forEach(([x0, y0, x1, y1], code) => {
+    const wide = x1 - x0 > y1 - y0;
+    drawBadge(svg, wide ? x1 - 10 : (x0 + x1) / 2, wide ? (y0 + y1) / 2 : y0 - BADGE_R - 1, code).style.pointerEvents = "none";
+  });
 
   // line numbers under each lined table (not clickable)
   for (const s of sections.filter(x => x.kind === "lane")) {
     if (!GEOM[s.id].num) continue;
     const [nx, ny] = GEOM[s.id].num;
-    el("text", { class: "lane-num" + (GEOM[s.id].under ? " under" : " upper"), x: nx, y: ny }, svg).textContent = GEOM[s.id].numText || s.id.split("-")[1];
+    el("text", { class: "lane-num" + (GEOM[s.id].under ? " under" : " upper"), x: nx, y: ny }, svg).textContent = s.code.split("-").slice(1).join("-");   // K1-2
   }
+
+  // the kouru numbers as big as fits between two neighbouring kourut
+  const laneX = sections.filter(x => GEOM[x.id].num && !GEOM[x.id].under).map(x => GEOM[x.id].num[0]).sort((a, b) => a - b);
+  const laneGap = Math.min(Infinity, ...laneX.slice(1).map((x, i) => x - laneX[i]).filter(d => d > 1));
+  svg.querySelectorAll(".lane-num").forEach(n => { n.style.fontSize = Math.max(12, Math.min(18, laneGap / 2.5)) + "px"; });
 
   // each amppeli row: its number (not clickable), then the pots
   for (const row of AMPPELI_ROWS) {
-    const g = GEOM[row.id], xs = g.pts.map(p => p[0]), ys = g.pts.map(p => p[1]), pad = g.r + 7;
-    const frame = el("g", { class: "amp-row" }, svg);
-    const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
-    drawBadge(frame, g.badge[0], g.badge[1], row.id);
+    const g = GEOM[row.id], ys = g.pts.map(p => p[1]), frame = el("g", { class: "amp-row" }, svg);
+    let [bx, by] = g.badge;
+    if (Math.max(...ys) - Math.min(...ys) > 1) {   // a row from back to front: below its last pot and the kouru numbers
+      by = Math.max(by, Math.max(...ys) + g.r + BADGE_R + 3);
+      for (const x of sections) { const n = GEOM[x.id].num; if (n && Math.abs(n[0] - bx) < 45 && Math.abs(n[1] - by) < BADGE_R + 12) by = n[1] + BADGE_R + 12; }
+    }
+    drawBadge(frame, bx, by, codeOf(row.id));
   }
   sections.filter(s => s.kind === "plants").forEach(drawSection);
 }
@@ -1581,7 +1664,7 @@ function drawSections() {
 function refreshSection(s) {
   const n = nodes[s.id];
   n.g.classList.toggle("empty", !s.species);
-  n.g.setAttribute("aria-label", `${s.id}, ${s.name}: ${s.species || "ei merkitty"}`);
+  n.g.setAttribute("aria-label", `${s.code}, ${s.name}: ${s.species || "ei merkitty"}`);
   if (n.label) {
     const max = s.kind === "lane" ? 36 : s.kind === "table" ? 18 : 30;
     n.label.textContent = s.species ? truncate(s.species, max) : "";
@@ -1634,7 +1717,7 @@ function describePots(ids) {
   const lines = [...new Set(ids.map(id => lineOf(byId(id))))];
   if (lines.length > 1) return countText(ids);
   const s = byId(ids[0]);
-  const where = s.kind === "plants" ? s.group.replace(/^Amppelit,\s*/, "") : s.kind === "table" ? "pöytä " + s.id.split("-")[0] : s.group.replace(/^Kukkakourut\s*/, "");
+  const where = s.kind === "plants" ? s.group.replace(/^Amppelit,\s*/, "") : s.kind === "table" ? "pöytä " + codeOf(s.id.split("-")[0]) : s.group.replace(/^Kukkakourut\s*/, "");
   return `${countText(ids)}, ${where}`;
 }
 function setAmpSel(ids) {
@@ -1951,7 +2034,7 @@ function showTip(id, e) {
   tip.innerHTML = "";
   const patch = patchOf(id);
   const b = document.createElement("b");
-  b.textContent = patch.length > 1 ? `${patch[0]}–${patch[patch.length - 1].split("-").pop()} · ${describePots(patch)}` : `${s.id} · ${s.name}`;
+  b.textContent = patch.length > 1 ? `${codeOf(patch[0])}–${codeOf(patch[patch.length - 1]).split("-").pop()} · ${describePots(patch)}` : `${s.code} · ${s.name}`;
   tip.append(b, document.createTextNode(s.species || "Kasvia ei ole vielä merkitty"));
   tip.classList.add("show");
   moveTip(e);
@@ -1992,7 +2075,7 @@ function openPopup(id, ids) {
   popIds = ids && ids.length ? ids : [id];
   const group = popIds.map(byId);
   tip.classList.remove("show");
-  document.getElementById("pop-code").textContent = popIds.length > 1 ? popIds.length + " kpl" : s.id;
+  document.getElementById("pop-code").textContent = popIds.length > 1 ? popIds.length + " kpl" : s.code;
   document.getElementById("pop-title").textContent = popIds.length > 1 ? describePots(popIds) : s.name;
   const kindName = s.floor ? "lattia" : s.part === "side" ? "pöydän sivukaista" : { table: "pöydän osa", lane: "kukkakouru", plants: "amppeli" }[s.kind];
   document.getElementById("pop-kind").textContent = kindName;
@@ -2128,7 +2211,7 @@ function renderDetail() {
   }
   const s = byId(selectedId);
   const title = document.createElement("div"); title.className = "detail-title";
-  const code = document.createElement("span"); code.className = "code"; code.textContent = s.id;
+  const code = document.createElement("span"); code.className = "code"; code.textContent = s.code;
   const h3 = document.createElement("h3"); h3.textContent = s.name;
   title.append(code, h3);
   detail.appendChild(title);
@@ -2250,7 +2333,7 @@ async function downloadExcel(btn) {
     const spots = [["Kasvi", "Tyyppi", "Koodi", "Paikka", "Muistiinpanot", "Päivitetty"]];
     const kindOrder = s => ({ plants: 0, table: 1, lane: 2 })[s.kind];
     plants.forEach(e => e.spots.slice().sort((a, b) => kindOrder(a) - kindOrder(b))
-      .forEach(s => spots.push([e.name, kindName(s), s.id, s.name, s.note, fmtDate(s.at)])));
+      .forEach(s => spots.push([e.name, kindName(s), s.code, s.name, s.note, fmtDate(s.at)])));
 
     const wb = XLSX.utils.book_new();
     const ws1 = XLSX.utils.aoa_to_sheet(summary);
@@ -2354,7 +2437,7 @@ function applySearch() {
   const q = search.value.trim().toLowerCase();
   svg.classList.toggle("searching", !!q);
   for (const s of sections) {
-    const hit = !q || [s.species, s.note, s.name, s.id].some(v => v.toLowerCase().includes(q));
+    const hit = !q || [s.species, s.note, s.name, s.code].some(v => v.toLowerCase().includes(q));
     nodes[s.id].g.classList.toggle("match", !!q && hit);
   }
 }
@@ -2451,14 +2534,14 @@ function startDraft() {
 function draftTakeSources() {
   const src = ampSel.map(byId).filter(s => s.species.trim());
   if (!src.length) { taskMsg = "Valitse kartalta kohtia, joissa on kasvi."; renderTaskCard(true); return; }
-  taskDraft.pending = src.map(s => ({ id: HOUSE_PREFIX + s.id, name: HOUSE_NAME + " · " + s.name, species: s.species.trim(), note: s.note || "" }));
+  taskDraft.pending = src.map(s => ({ id: HOUSE_PREFIX + s.id, name: sheetPlace(s), species: s.species.trim(), note: s.note || "" }));
   taskMsg = ""; saveDraft(); setAmpSel([]);
 }
 function draftPlaceTargets() {
   const p = taskDraft.pending, dst = ampSel.map(byId);
   if (!p || dst.length !== p.length) return;
   const b = ++taskDraft.batch;
-  p.forEach((src, i) => taskDraft.moves.push({ from: src.id, fromName: src.name, to: HOUSE_PREFIX + dst[i].id, toName: HOUSE_NAME + " · " + dst[i].name, species: src.species, note: src.note, batch: b }));
+  p.forEach((src, i) => taskDraft.moves.push({ from: src.id, fromName: src.name, to: HOUSE_PREFIX + dst[i].id, toName: sheetPlace(dst[i]), species: src.species, note: src.note, batch: b }));
   taskDraft.pending = null; taskMsg = ""; saveDraft(); setAmpSel([]);
 }
 async function saveTask() {
