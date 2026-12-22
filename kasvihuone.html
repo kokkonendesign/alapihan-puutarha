@@ -483,18 +483,22 @@
   .amp-bar[hidden] { display: none; }
   body.task-drafting #amp-bar, body.task-drafting #detail { display: none !important; }
   .task-card .task-stepno { margin: 0 0 4px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent, #c2457a); }
-  /* computer / iPad sideways: a card in the side panel, right under Valittu */
+  /* computer / iPad sideways: a card in the side panel, right under Ohjeet */
   @media (min-width: 900px) {
-    .amp-bar { position: static; transform: none; width: auto; box-shadow: none; border-radius: 14px; margin-top: 12px;
+    .amp-bar { position: static; transform: none; width: auto; box-shadow: none; border-radius: 14px; padding: 14px 16px;
       border-color: var(--pink); background: var(--pink-soft); }
   }
-  .amp-bar .amp-info { flex: 1 1 180px; font-size: .9rem; line-height: 1.3; }
-  .amp-bar .amp-info b { display: block; font-weight: 600; }
-  .amp-bar .amp-info span { color: var(--muted); font-size: .8rem; }
+  .amp-bar .amp-info { flex: 1 1 100%; min-width: 0; line-height: 1.3; }
+  .amp-bar .amp-info h3 { margin: 0; font-size: 1.05rem; }
+  .amp-bar .species { font-size: 1.15rem; margin: 6px 0 0; }
+  .amp-bar .species.none { font-size: .95rem; }
+  .amp-bar .note { margin: 4px 0 0; font-size: .9rem; }
+  .amp-bar .amp-hint { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.3; }
   .amp-bar .amp-btns { display: flex; gap: 6px; flex-wrap: wrap; }
   @media (max-width: 520px) {
     .amp-bar { padding: 8px 10px; gap: 6px; }
-    .amp-bar .amp-info span { display: none; }
+    .amp-bar .amp-hint, .amp-bar .note { display: none; }
+    .amp-bar .species, .amp-bar .species.none { font-size: .95rem; margin-top: 3px; }
     .amp-bar .amp-btns { width: 100%; flex-wrap: nowrap; }
     .amp-bar .amp-btns button { padding: 9px 10px; font-size: .8rem; white-space: nowrap; }
     .amp-bar .amp-btns .primary { flex: 1; }
@@ -724,7 +728,8 @@
 
     <div class="card" id="detail" aria-live="polite"></div>
     <div class="amp-bar" id="amp-bar" role="region" aria-label="Valitut kohdat" hidden>
-      <div class="amp-info"><b id="amp-count"></b><span>Napauta muita kohtia tai liu'uta sormella niiden yli (hiirellä vasen painike pohjassa).</span></div>
+      <div class="amp-info" id="amp-info" aria-live="polite"></div>
+      <p class="amp-hint">Napauta muita kohtia tai liu'uta sormella niiden yli (hiirellä vasen painike pohjassa).</p>
       <div class="amp-btns">
         <button type="button" class="primary" id="amp-mark">Merkitse kasvi</button>
         <button type="button" id="amp-row">Koko rivi</button>
@@ -1745,11 +1750,6 @@ function setAmpSel(ids) {
   Object.entries(nodes).forEach(([k, n]) => n.g.classList.toggle("selected", ampSel.includes(k)));
   ampBar.hidden = !ampSel.length;
   syncMapLock();
-  if (ampSel.length) {
-    const kinds = [...new Set(ampSel.map(id => byId(id).species).filter(Boolean))];
-    document.getElementById("amp-count").textContent =
-      `${countText(ampSel)} valittu` + (kinds.length === 1 ? ` · ${kinds[0]}` : "");
-  }
   renderDetail();
 }
 function tapAmp(id) {
@@ -2240,34 +2240,31 @@ function renderDetail() {
   detail.innerHTML = "";
   // the instructions card at the top of the panel follows the chosen view; this card only shows what is chosen
   document.getElementById("info-text").textContent = TABS.find(t => t.kind === activeTab).hint;
-  detail.hidden = !selectedId;
-  if (!selectedId) return;
-  const h = document.createElement("h2"); h.textContent = "Valittu";
-  detail.appendChild(h);
-  if (ampSel.length > 1) {
-    const h3 = document.createElement("h3"); h3.textContent = describePots(ampSel);
-    detail.append(h3);
-    return;
+  // the chosen spots have one card, the pink one with the buttons; "Valittu" is only for viewing without editing
+  detail.hidden = !selectedId || ampSel.length > 0;
+  const info = document.getElementById("amp-info");
+  info.innerHTML = "";
+  if (ampSel.length) {
+    const list = ampSel.map(byId);
+    info.append(...spotInfo(list));
+    document.getElementById("amp-mark").textContent = list.some(s => s.species) ? "Muokkaa kasvia" : "Merkitse kasvi";
   }
-  const s = byId(selectedId);
-  const title = document.createElement("div"); title.className = "detail-title";
-  const code = document.createElement("span"); code.className = "code"; code.textContent = s.code;
-  const h3 = document.createElement("h3"); h3.textContent = s.name;
-  title.append(code, h3);
-  detail.appendChild(title);
-
-  const sp = document.createElement("div");
-  sp.className = "species" + (s.species ? "" : " none");
-  sp.textContent = plantText(s) || "Kasvia ei ole vielä merkitty";
-  detail.appendChild(sp);
-  if (s.note) { const n = document.createElement("p"); n.className = "note"; n.textContent = s.note; detail.appendChild(n); }
-  if (!canWrite) return;
-  const btns = document.createElement("div"); btns.className = "btns";
-  const edit = document.createElement("button"); edit.className = "primary";
-  edit.textContent = s.species ? "Muokkaa kasvia" : "Lisää kasvi";
-  edit.onclick = () => openPopup(s.id, ampSel.length ? ampSel : null);
-  btns.appendChild(edit);
-  detail.appendChild(btns);
+  if (detail.hidden) return;
+  const h = document.createElement("h2"); h.textContent = "Valittu";
+  detail.append(h, ...spotInfo([byId(selectedId)]));
+}
+// what is chosen: its code and name (or "3 pöydän osaa, pöytä P4"), the plant and the note
+function spotInfo(list) {
+  const make = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  const s = list[0], one = list.length === 1;
+  const title = make("div", "detail-title", "");
+  if (one) title.append(make("span", "code", s.code));
+  title.append(make("h3", "", one ? s.name : describePots(list.map(x => x.id))));
+  const kinds = new Set(list.map(x => x.species.trim().toLowerCase()));
+  const plant = kinds.size > 1 ? "Eri kasveja" : patchText(list);
+  const out = [title, make("div", "species" + (plant ? "" : " none"), plant || "Kasvia ei ole vielä merkitty")];
+  if (s.note && list.every(x => x.note === s.note)) out.push(make("p", "note", s.note));
+  return out;
 }
 
 /* Own card under Etsi kasvi: how many of each plant this greenhouse has. Tapping a plant
