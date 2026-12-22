@@ -136,12 +136,19 @@ function mk(tag, props, ...kids) {
 const fmtDue = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : (d || ""); };
 const fmtMs = ms => { if (!ms) return ""; const d = new Date(ms); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()} klo ${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")}`; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// a plant can carry its amount: "Basilika × 12"
+function splitPlant(text) {
+  const t = String(text || ""), m = t.match(/^([^;]*[^;\s])\s*×\s*(\d+)\s*$/);
+  return m ? { species: m[1], qty: Number(m[2]) || 0 } : { species: t, qty: 0 };
+}
 function groups(moves) {
   const g = new Map();
   moves.forEach(m => {
-    const k = m.species + "|" + houseOf(m.from) + "|" + houseOf(m.to);
-    if (!g.has(k)) g.set(k, { species: m.species, from: houseOf(m.from), to: houseOf(m.to), n: 0 });
+    const { species, qty } = splitPlant(m.species);
+    const k = species + "|" + houseOf(m.from) + "|" + houseOf(m.to);
+    if (!g.has(k)) g.set(k, { species, qty: 0, from: houseOf(m.from), to: houseOf(m.to), n: 0 });
     g.get(k).n++;
+    g.get(k).qty += qty;
   });
   return [...g.values()];
 }
@@ -180,7 +187,7 @@ function render() {
         t.due ? mk("span", { class: late ? "late" : "" }, ` · Määräpäivä ${fmtDue(t.due)}${late ? " (myöhässä)" : ""}`) : "",
         t.by ? ` · Luonut ${t.by}` : ""),
       t.desc ? mk("p", { class: "desc" }, t.desc) : "",
-      mk("ul", {}, groups(t.moves).map(g => mk("li", {}, mk("b", {}, `${g.n} × ${g.species}`), ` · ${HOUSE_NAMES[g.from]} → ${HOUSE_NAMES[g.to]}`))),
+      mk("ul", {}, groups(t.moves).map(g => mk("li", {}, mk("b", {}, `${g.n} × ${g.species}` + (g.qty ? ` (${g.qty} kpl)` : "")), ` · ${HOUSE_NAMES[g.from]} → ${HOUSE_NAMES[g.to]}`))),
       mk("div", { class: "acts" },
         ...houses.map(h => mk("a", { class: "btn", href: `kasvihuone.html?talo=${h}&tehtava=${encodeURIComponent(t.id)}` }, `Kartalla: ${HOUSE_NAMES[h]}`)),
         mk("button", { type: "button", class: "primary", onclick: e => done(t, e.currentTarget) }, "Merkitse tehdyksi"),
